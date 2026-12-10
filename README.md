@@ -1,0 +1,95 @@
+# CivSwitchFS-kaiHEN Safe Edition Flasher — macOS
+
+**[简体中文](#简体中文) · [繁體中文](#繁體中文) · [English](#english) · [한국어](#한국어)**
+
+---
+
+## 简体中文
+
+这是 [CivSwitchFS-kaiHEN Safe Edition](https://github.com/narakai/CivSwitchFS-kaiHEN-Safe-Edition)
+Windows 版刷写工具的非官方 macOS 移植版(Python + Tkinter),功能一样:自动
+识别并刷写 ESP32 固件、向 SD 卡注入 kaiHEN 文件(带哈希校验)、刷写 Pico
+(BOOTSEL)。**这个项目本身只是刷写/注入工具,不包含、也不分发
+CivSwitchFS-kaiHEN 固件、kaiHEN 的 SD 卡文件或 Pico UF2 ——那些来自上游各自
+的项目,按文档自己下载或编译。**
+
+- **下载打包好的 App**:到本仓库 [Releases](../../releases) 下载最新的
+  `SWITCH2-Mac-Flasher.dmg`,解压后右键「打开」一次(没有用付费开发者证书
+  签名,所以会被 Gatekeeper 拦一次)。
+- **从源码运行**:见 [操作说明.md](操作说明.md)(完整中文图文步骤)。
+- 每次提交都由 GitHub Actions 自动重新打包,见
+  [.github/workflows/build-dmg.yml](.github/workflows/build-dmg.yml)。
+- 开发/移植细节、功能对照见 [README-MAC.md](README-MAC.md)(英文)。
+
+这是非官方第三方移植,与 Nintendo 无关。请只在自己拥有的设备上使用,并自行
+承担相应风险。
+
+---
+
+## 繁體中文
+
+這是 [CivSwitchFS-kaiHEN Safe Edition](https://github.com/narakai/CivSwitchFS-kaiHEN-Safe-Edition)
+Windows 版燒錄工具的非官方 macOS 移植版(Python + Tkinter),功能一致:自動
+偵測並燒錄 ESP32 韌體、向 SD 卡注入 kaiHEN 檔案(含雜湊校驗)、燒錄 Pico
+(BOOTSEL)。**本專案本身只是燒錄/注入工具,不包含、也不散布
+CivSwitchFS-kaiHEN 韌體、kaiHEN 的 SD 卡檔案或 Pico UF2——那些來自上游各自
+的專案,請依文件自行下載或編譯。**
+
+- **下載打包好的 App**:到本倉庫 [Releases](../../releases) 下載最新的
+  `SWITCH2-Mac-Flasher.dmg`,解壓後右鍵「打開」一次(未使用付費開發者憑證
+  簽署,因此會被 Gatekeeper 攔一次)。
+- **從原始碼執行**:見 [操作说明.md](操作说明.md)(完整中文圖文步驟)。
+- 每次提交都由 GitHub Actions 自動重新打包,見
+  [.github/workflows/build-dmg.yml](.github/workflows/build-dmg.yml)。
+- 開發/移植細節、功能對照見 [README-MAC.md](README-MAC.md)(英文)。
+
+這是非官方第三方移植,與 Nintendo 無關。請只在自己擁有的裝置上使用,並自行
+承擔相應風險。
+
+---
+
+## English
+
+An unofficial macOS port (Python + Tkinter) of the Windows flasher from
+[CivSwitchFS-kaiHEN Safe Edition](https://github.com/narakai/CivSwitchFS-kaiHEN-Safe-Edition):
+same feature set — auto-detect and flash an ESP32, inject the kaiHEN files
+onto an SD card with hash verification, and flash a Pico over BOOTSEL.
+**This project is the flashing/injection tool only. It does not contain,
+and does not distribute, any CivSwitchFS-kaiHEN firmware, kaiHEN SD card
+files, or Pico UF2s** — those come from their own upstream projects; build
+or download them yourself as documented.
+
+- **Download the prebuilt app**: grab the latest `SWITCH2-Mac-Flasher.dmg`
+  from this repo's [Releases](../../releases). It isn't signed with a paid
+  Apple Developer ID, so right-click → **Open** once after unzipping.
+- **Run from source**: see [README-MAC.md](README-MAC.md).
+- Every push is rebuilt automatically by GitHub Actions — see
+  [.github/workflows/build-dmg.yml](.github/workflows/build-dmg.yml).
+- Chinese step-by-step usage guide: [操作说明.md](操作说明.md).
+
+This is an unofficial, third-party port, not affiliated with Nintendo. Use
+only on hardware you own, at your own risk.
+
+---
+
+## 한국어
+
+[CivSwitchFS-kaiHEN Safe Edition](https://github.com/narakai/CivSwitchFS-kaiHEN-Safe-Edition)
+Windows용 플래셔 도구를 Python + Tkinter로 포팅한 비공식 macOS 버전입니다.
+기능은 동일합니다: ESP32 자동 감지 및 펌웨어 플래싱, 해시 검증을 거친
+kaiHEN 파일의 SD 카드 주입, BOOTSEL을 통한 Pico 플래싱. **이 프로젝트는
+플래싱/주입 도구 그 자체일 뿐이며, CivSwitchFS-kaiHEN 펌웨어나 kaiHEN SD
+카드 파일, Pico UF2를 포함하거나 배포하지 않습니다.** 이들은 각각의 상위
+프로젝트에서 제공되며, 문서에 따라 직접 빌드하거나 다운로드해야 합니다.
+
+- **빌드된 앱 다운로드**: 이 저장소의 [Releases](../../releases)에서 최신
+  `SWITCH2-Mac-Flasher.dmg`를 받으세요. 유료 Apple Developer ID로 서명되지
+  않았으므로, 압축 해제 후 한 번은 마우스 우클릭 → **열기**로 실행해야
+  합니다.
+- **소스에서 직접 실행**: [README-MAC.md](README-MAC.md) 참고 (영문).
+- 모든 커밋마다 GitHub Actions가 자동으로 다시 빌드합니다:
+  [.github/workflows/build-dmg.yml](.github/workflows/build-dmg.yml)
+- 중국어 사용 설명서: [操作说明.md](操作说明.md)
+
+이것은 비공식 서드파티 포팅이며 Nintendo와는 무관합니다. 본인이 소유한
+기기에서만, 본인 책임하에 사용하세요.

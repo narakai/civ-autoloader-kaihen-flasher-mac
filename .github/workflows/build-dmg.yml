@@ -47,6 +47,6 @@ jobs:
           gh release view latest >/dev/null 2>&1 || gh release create latest \
             --title "Latest build" \
             --notes "Unsigned, ad-hoc-signed .app (no Developer ID): first launch needs right-click > Open, or \`xattr -cr\` on the .app after unzipping the dmg. This is a flashing/SD-injection tool only — it ships no CivSwitchFS-kaiHEN firmware, no kaiHEN SD files and no Pico UF2s; see README-MAC.md for where those come from." \
-            --prerelease --latest=false
-          gh release edit latest --notes "Auto-built from commit ${SHORT_SHA}. Unsigned, ad-hoc-signed .app (no Developer ID): first launch needs right-click > Open, or \`xattr -cr\` on the .app after unzipping the dmg. This is a flashing/SD-injection tool only — it ships no CivSwitchFS-kaiHEN firmware, no kaiHEN SD files and no Pico UF2s; see README-MAC.md for where those come from."
+            --latest=true
+          gh release edit latest --prerelease=false --latest=true --notes "Auto-built from commit ${SHORT_SHA}. Unsigned, ad-hoc-signed .app (no Developer ID): first launch needs right-click > Open, or \`xattr -cr\` on the .app after unzipping the dmg. This is a flashing/SD-injection tool only — it ships no CivSwitchFS-kaiHEN firmware, no kaiHEN SD files and no Pico UF2s; see README-MAC.md for where those come from."
           gh release upload latest dist/SWITCH2-Mac-Flasher.dmg --clobber
