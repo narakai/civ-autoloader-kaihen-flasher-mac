@@ -19,10 +19,10 @@ member's local header + data) regardless of how large the overall zip is.
 """
 
 import json
-import urllib.request
 import zipfile
 
-USER_AGENT = "switch2-safe-flasher-mac"
+from . import net
+
 RELEASES_API = "https://api.github.com/repos/{repo}/releases/latest"
 DEFAULT_REPO = "soniciso1/CivSwitchFS-kaiHEN-Safe-Edition"
 
@@ -45,9 +45,8 @@ class HTTPRangeFile:
         self._buf_start = 0
 
     def _probe_length(self):
-        req = urllib.request.Request(
-            self.url, headers={"User-Agent": USER_AGENT, "Range": "bytes=0-0"})
-        with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+        req = net.request(self.url, headers={"Range": "bytes=0-0"})
+        with net.urlopen(req, timeout=self.timeout) as resp:
             content_range = resp.headers.get("Content-Range")
             if content_range and "/" in content_range:
                 return int(content_range.rsplit("/", 1)[1])
@@ -84,11 +83,8 @@ class HTTPRangeFile:
         last_exc = None
         for attempt in range(3):
             try:
-                req = urllib.request.Request(
-                    self.url,
-                    headers={"User-Agent": USER_AGENT, "Range": "bytes={}-{}".format(start, end)},
-                )
-                with urllib.request.urlopen(req, timeout=self.timeout) as resp:
+                req = net.request(self.url, headers={"Range": "bytes={}-{}".format(start, end)})
+                with net.urlopen(req, timeout=self.timeout) as resp:
                     self._buf = resp.read()
                 self._buf_start = start
                 return
@@ -114,9 +110,8 @@ class HTTPRangeFile:
 
 def latest_release_zip_url(repo=DEFAULT_REPO, timeout=15):
     """Returns (tag_name, browser_download_url) of the release's .zip asset."""
-    req = urllib.request.Request(
-        RELEASES_API.format(repo=repo), headers={"User-Agent": USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
+    req = net.request(RELEASES_API.format(repo=repo))
+    with net.urlopen(req, timeout=timeout) as resp:
         data = json.load(resp)
     for asset in data.get("assets", []):
         name = asset.get("name", "")

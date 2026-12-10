@@ -20,12 +20,11 @@ import os
 import sys
 import threading
 import tkinter as tk
-import urllib.request
 from tkinter import messagebox, ttk
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from lib import esp32_flash, firmware_installer, mac_disks, paths, pico_flash, sd_installer  # noqa: E402
+from lib import esp32_flash, firmware_installer, mac_disks, net, paths, pico_flash, sd_installer  # noqa: E402
 
 RED = "#E60012"
 RED_DARK = "#C1000F"
@@ -606,9 +605,8 @@ class MainWindow(tk.Tk):
 
         def work():
             try:
-                req = urllib.request.Request(
-                    UPSTREAM_API, headers={"User-Agent": "switch2-safe-flasher-mac"})
-                with urllib.request.urlopen(req, timeout=15) as resp:
+                req = net.request(UPSTREAM_API)
+                with net.urlopen(req, timeout=15) as resp:
                     data = json.load(resp)
                 head = (data.get("sha") or "")[:7]
                 subject = (data.get("commit", {}).get("message") or "").splitlines()[0]

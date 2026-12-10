@@ -1,8 +1,8 @@
 name: build dmg
 
 # Builds SWITCH2-Mac-Flasher.dmg on every push. The .dmg contains only this
-# repo's own Python/Tkinter code plus pyserial and esptool (generic,
-# MIT/BSD-licensed tools for talking to any ESP32 or serial device). It does
+# repo's own Python/Tkinter code plus pyserial, esptool and certifi
+# (generic, MIT/BSD/MPL-licensed tools, not anything console/game-specific). It does
 # NOT contain, and this workflow does not fetch or bundle, any
 # CivSwitchFS-kaiHEN firmware image, any kaiHEN SD card file, or any Pico
 # UF2 — those are a separate upstream project's files. The running app

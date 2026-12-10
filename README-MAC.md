@@ -20,8 +20,10 @@ supported on macOS by modern .NET) and WMI (`System.Management`, used only
 to score COM ports by USB-bridge chip). Everything else — `esptool`,
 `DriveInfo`-style drive enumeration, `SerialPort`, plain file copies with a
 SHA-256 manifest — has a direct, well-supported macOS equivalent, and
-Python's standard library plus two small pip packages (`pyserial`,
-`esptool`) cover all of it without needing the .NET SDK installed. See
+Python's standard library plus three small pip packages (`pyserial`,
+`esptool`, `certifi` — the last only to work around some Python installs'
+missing CA bundle for HTTPS) cover all of it without needing the .NET SDK
+installed. See
 `lib/` for the mapping, documented at the top of each module.
 
 ## Setup
@@ -30,7 +32,7 @@ Python's standard library plus two small pip packages (`pyserial`,
 ./setup.sh
 ```
 
-This creates `venv/` and installs `pyserial` + `esptool`. If `tkinter` is
+This creates `venv/` and installs `pyserial` + `esptool` + `certifi`. If `tkinter` is
 missing (Homebrew's python.org builds don't ship it), the script installs
 the matching `python-tk@<version>` formula for you.
 
@@ -51,8 +53,9 @@ Privacy & Security → Open Anyway** (right-click → Open alone doesn't
 reliably work anymore) — see the usage guide linked above for the exact
 steps, or just run `xattr -cr SWITCH2-Mac-Flasher.app` once instead.
 
-The `.dmg` contains only this project's own code plus `pyserial` and
-`esptool` (both generic MIT/BSD tools for any ESP32/serial device). It does
+The `.dmg` contains only this project's own code plus `pyserial`, `esptool`
+and `certifi` (all generic MIT/BSD/MPL tools for any ESP32/serial device or
+HTTPS client, not anything console/game-specific). It does
 **not** contain any CivSwitchFS-kaiHEN firmware, kaiHEN SD files, or Pico
 UF2s — this is a flashing/injection tool, not a copy of the exploit chain's
 own payloads. The running app does fetch all three automatically on first

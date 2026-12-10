@@ -1,17 +1,15 @@
 """kaiHEN SD-card file injection — macOS port of SdInstaller in
 flasher-app/app.cs. Same manifest format (sha256|size|relative-path),
 same hash-before-and-after-copy guarantee, same GitHub release source.
-Pure stdlib (hashlib/zipfile/urllib) so no extra pip dependency.
 """
 
 import hashlib
 import os
-import urllib.request
 import uuid
 import zipfile
 from collections import namedtuple
 
-from . import paths
+from . import net, paths
 
 MANIFEST_NAME = "manifest.txt"
 
@@ -78,8 +76,8 @@ def ensure_source(seed=False, log=None):
     try:
         if log:
             log("Downloading kaiHEN 20261201 SD files...")
-        req = urllib.request.Request(url, headers={"User-Agent": "switch2-safe-flasher-mac"})
-        with urllib.request.urlopen(req, timeout=60) as resp, open(temp, "wb") as out:
+        req = net.request(url)
+        with net.urlopen(req, timeout=60) as resp, open(temp, "wb") as out:
             out.write(resp.read())
 
         actual_hash = sha256_file(temp)
