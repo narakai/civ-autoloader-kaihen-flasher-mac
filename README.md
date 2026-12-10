@@ -11,7 +11,7 @@ Windows 版刷写工具的非官方 macOS 移植版(Python + Tkinter),功能一�
 识别并刷写 ESP32 固件、向 SD 卡注入 kaiHEN 文件(带哈希校验)、刷写 Pico
 (BOOTSEL)。**这个项目本身只是刷写/注入工具,不包含、也不分发
 CivSwitchFS-kaiHEN 固件、kaiHEN 的 SD 卡文件或 Pico UF2 ——那些来自上游各自
-的项目,按文档自己下载或编译。**
+的项目,但不用你手动准备——App 会在第一次用到时自动从上游下载/提取。**
 
 - **下载打包好的 App**:到本仓库 [Releases](../../releases) 下载最新的
   `SWITCH2-Mac-Flasher.dmg`(没有用付费开发者证书签名,首次打开会被
@@ -35,7 +35,7 @@ Windows 版燒錄工具的非官方 macOS 移植版(Python + Tkinter),功能一�
 偵測並燒錄 ESP32 韌體、向 SD 卡注入 kaiHEN 檔案(含雜湊校驗)、燒錄 Pico
 (BOOTSEL)。**本專案本身只是燒錄/注入工具,不包含、也不散布
 CivSwitchFS-kaiHEN 韌體、kaiHEN 的 SD 卡檔案或 Pico UF2——那些來自上游各自
-的專案,請依文件自行下載或編譯。**
+的專案,但不用你手動準備——App 會在第一次用到時自動從上游下載/提取。**
 
 - **下載打包好的 App**:到本倉庫 [Releases](../../releases) 下載最新的
   `SWITCH2-Mac-Flasher.dmg`(未使用付費開發者憑證簽署,首次打開會被
@@ -60,8 +60,9 @@ same feature set — auto-detect and flash an ESP32, inject the kaiHEN files
 onto an SD card with hash verification, and flash a Pico over BOOTSEL.
 **This project is the flashing/injection tool only. It does not contain,
 and does not distribute, any CivSwitchFS-kaiHEN firmware, kaiHEN SD card
-files, or Pico UF2s** — those come from their own upstream projects; build
-or download them yourself as documented.
+files, or Pico UF2s** — those come from their own upstream projects, but you don't have to fetch
+them yourself — the app downloads/extracts them automatically the first
+time it needs them.
 
 - **Download the prebuilt app**: grab the latest `SWITCH2-Mac-Flasher.dmg`
   from this repo's [Releases](../../releases). It isn't signed with a paid
@@ -87,7 +88,8 @@ Windows용 플래셔 도구를 Python + Tkinter로 포팅한 비공식 macOS 버
 kaiHEN 파일의 SD 카드 주입, BOOTSEL을 통한 Pico 플래싱. **이 프로젝트는
 플래싱/주입 도구 그 자체일 뿐이며, CivSwitchFS-kaiHEN 펌웨어나 kaiHEN SD
 카드 파일, Pico UF2를 포함하거나 배포하지 않습니다.** 이들은 각각의 상위
-프로젝트에서 제공되며, 문서에 따라 직접 빌드하거나 다운로드해야 합니다.
+프로젝트에서 제공되지만, 직접 준비할 필요 없이 앱이 처음 필요할 때 자동으로
+다운로드/추출합니다.
 
 - **빌드된 앱 다운로드**: 이 저장소의 [Releases](../../releases)에서 최신
   `SWITCH2-Mac-Flasher.dmg`를 받으세요. 유료 Apple Developer ID로 서명되지

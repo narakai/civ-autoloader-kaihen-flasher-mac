@@ -25,7 +25,7 @@ from tkinter import messagebox, ttk
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
-from lib import esp32_flash, mac_disks, paths, pico_flash, sd_installer  # noqa: E402
+from lib import esp32_flash, firmware_installer, mac_disks, paths, pico_flash, sd_installer  # noqa: E402
 
 RED = "#E60012"
 RED_DARK = "#C1000F"
@@ -122,6 +122,37 @@ class PicoWindow(tk.Toplevel):
 
         self.detect()
         self._watch()
+        self._fetch_uf2s()
+
+    def _fetch_uf2s(self):
+        names = [v[1] for v in pico_flash.VARIANTS]
+        missing = [n for n in names if not os.path.isfile(os.path.join(self.pico_dir, n))]
+        if not missing:
+            return
+        self.flash_btn.configure(state="disabled")
+        prior = self.status_var.get()
+        self.status_var.set("Downloading Pico UF2 files (first use only)...")
+
+        def log(msg):
+            self.after(0, lambda: self.status_var.set(msg))
+
+        def work():
+            try:
+                pico_flash.ensure_pico_files(self.pico_dir, log=log)
+                self.after(0, self._fetch_uf2s_done, None, prior)
+            except Exception as exc:  # noqa: BLE001
+                self.after(0, self._fetch_uf2s_done, str(exc), prior)
+
+        run_async(work)
+
+    def _fetch_uf2s_done(self, error, prior):
+        if error:
+            self.status_var.set(
+                "Could not download Pico UF2 files automatically: " + error +
+                " (you can also build them yourself — see README-MAC.md).")
+        else:
+            self.status_var.set(prior)
+        self.detect()
 
     def _watch(self):
         if not self.winfo_exists():
@@ -200,18 +231,46 @@ class SdCardWindow(tk.Toplevel):
 
         self._drives = []
         if self.source_dir is None:
-            self.summary_var.set(
-                "SD source folder not found (expected sd/manifest.txt next to the app). "
-                "See README-MAC.md to build or download it.")
+            self._fetch_source()
         else:
-            try:
-                needed = sd_installer.needed_bytes(sd_installer.load_manifest(self.source_dir))
-                self.summary_var.set(
-                    "Source: {}  ·  needs {:.1f} MB".format(self.source_dir, needed / (1024.0 * 1024.0)))
-            except Exception as exc:  # noqa: BLE001
-                self.summary_var.set("Source manifest error: " + str(exc))
-                self.source_dir = None
+            self._describe_source()
+            self.fill_drives()
 
+    def _describe_source(self):
+        try:
+            needed = sd_installer.needed_bytes(sd_installer.load_manifest(self.source_dir))
+            self.summary_var.set(
+                "Source: {}  ·  needs {:.1f} MB".format(self.source_dir, needed / (1024.0 * 1024.0)))
+        except Exception as exc:  # noqa: BLE001
+            self.summary_var.set("Source manifest error: " + str(exc))
+            self.source_dir = None
+
+    def _fetch_source(self):
+        self.install_btn.configure(state="disabled")
+        self.refresh_btn.configure(state="disabled")
+        self.summary_var.set("Downloading kaiHEN SD files (first use only)...")
+
+        def log(msg):
+            self.after(0, lambda: self.status_var.set(msg))
+
+        def work():
+            try:
+                source_dir = sd_installer.ensure_source(seed=self.seed, log=log)
+                self.after(0, self._fetch_source_done, source_dir, None)
+            except Exception as exc:  # noqa: BLE001
+                self.after(0, self._fetch_source_done, None, str(exc))
+
+        run_async(work)
+
+    def _fetch_source_done(self, source_dir, error):
+        self.refresh_btn.configure(state="normal")
+        if error:
+            self.summary_var.set("Could not download the kaiHEN SD files: " + error)
+            self.status_var.set("You can also build sd/ yourself — see README-MAC.md.")
+            return
+        self.source_dir = source_dir
+        self._describe_source()
+        self.status_var.set("")
         self.fill_drives()
 
     def fill_drives(self):
@@ -427,12 +486,19 @@ class MainWindow(tk.Tk):
         def work():
             try:
                 tools = esp32_flash.ensure_tools()
-                self.tools = tools
                 missing = [c for c in esp32_flash.FIRMWARE_GZ if c not in tools["firmware"]]
                 if missing:
-                    self.after(0, lambda: self.append_log(
-                        "No firmware image for: " + ", ".join(missing) +
-                        " (put the matching .bin.gz in resources/, see README-MAC.md)"))
+                    log = lambda s: self.after(0, self.append_log, s)  # noqa: E731
+                    try:
+                        firmware_installer.ensure_firmware(log=log)
+                        tools = esp32_flash.ensure_tools()
+                    except Exception as exc:  # noqa: BLE001
+                        log("Could not fetch firmware automatically: " + str(exc) +
+                            " (you can still build it yourself per README-MAC.md)")
+                    still_missing = [c for c in esp32_flash.FIRMWARE_GZ if c not in tools["firmware"]]
+                    if still_missing:
+                        log("Still no firmware for: " + ", ".join(still_missing))
+                self.tools = tools
             except Exception as exc:  # noqa: BLE001
                 self.after(0, lambda: self.append_log("Tool setup failed: " + str(exc)))
 

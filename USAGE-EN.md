@@ -73,25 +73,30 @@ This script will:
 
 No errors means you're ready for the next step.
 
-## Step 1 — Prepare the firmware and SD card files
+## Step 1 — Firmware, SD card files and Pico files
 
 Same as the Windows build: these aren't in the repo or in the packaged
 dmg (this project is the flashing/injection tool only — it doesn't ship
-any of the upstream exploit chain's own files). Put them in the matching
-folder — next to the script when running from source, or in
+any of the upstream exploit chain's own files). **But you don't have to
+prepare or build any of it yourself — the app downloads all three
+automatically the first time it needs them.** They land next to the
+script when running from source, or in
 `~/Library/Application Support/SWITCH2Flasher-mac/` when running the
-packaged app:
+packaged app — you don't need to go look for them:
 
-| Folder | Contents | Where it comes from |
+| Folder | Contents | When it's fetched |
 |---|---|---|
-| `resources/` | `firmware-s3.bin.gz`, `firmware-s2.bin.gz`, `firmware-esp32.bin.gz` | Build with `arduino-cli` per the [CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition) repo's `BUILD.md` step 2, then gzip with its `tools/gzip_new.py` |
-| `sd/` | `manifest.txt` + the kaiHEN SD tree | **Nothing to do** — the first time you click **SD CIV7 FILES** in the app it downloads it automatically |
-| `pico/` | The four `.uf2` files (Pico 1/2, US/JIS) | Built upstream per that repo's `BUILD.md` step 4 |
+| `resources/` | `firmware-s3.bin.gz`, `firmware-s2.bin.gz`, `firmware-esp32.bin.gz` | On app startup, if missing — extracted directly out of the Windows build's own published `.exe` |
+| `sd/` | `manifest.txt` + the kaiHEN SD tree | The first time you click **SD CIV7 FILES** |
+| `pico/` | The four `.uf2` files (Pico 1/2, US/JIS) | The first time you click **FLASH PICO (BOOTSEL)** |
 
-**If you only want to flash ESP32 boards and don't need the SD card or
-Pico features, just the three firmware files in `resources/` are
-enough.** Whichever file is missing, the app reports it in the log on
-startup instead of crashing.
+No terminal, no `arduino-cli`, no manually downloading a zip from GitHub
+— all of it happens inside the app. Each needs a few tens of seconds
+online (about 5 MB each for the firmware and the Pico files) and is only
+downloaded once, then cached locally. If a download fails (no internet,
+say) the app doesn't crash — it just reports the failure in the log or
+status line, and you can still build/place the files yourself per
+README-MAC.md.
 
 ## Step 2 — Open the app
 
@@ -162,9 +167,10 @@ overwritten; everything else is left alone — the card is never reformatted.
 
 1. Hold the Pico's BOOTSEL button, plug in the USB cable, then release the
    button.
-2. Click **FLASH PICO (BOOTSEL)** — the small window that opens
-   auto-detects the Pico (its volume is usually named `RPI-RP2` or
-   `RP2350`; you don't need to go hunting for it in Finder).
+2. Click **FLASH PICO (BOOTSEL)** — the first time it opens it downloads
+   the four `.uf2` files (a few seconds), then auto-detects the Pico (its
+   volume is usually named `RPI-RP2` or `RP2350`; you don't need to go
+   hunting for it in Finder).
 3. Pick Pico 1 or Pico 2, and US or JIS keymap, from the dropdown.
 4. Click **FLASH** — the Pico reboots on its own once it's done.
 

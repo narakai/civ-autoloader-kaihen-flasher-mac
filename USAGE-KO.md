@@ -67,23 +67,27 @@ Tkinter(GUI에 필요한 라이브러리)는 없을 수도 있습니다. 터미�
 
 오류 없이 끝나면 다음 단계로 넘어가면 됩니다.
 
-## 1단계 — 펌웨어와 SD 카드 파일 준비
+## 1단계 — 펌웨어, SD 카드 파일, Pico 파일
 
 Windows 버전과 마찬가지로, 이 파일들은 저장소나 빌드된 dmg 안에 들어있지
 않습니다(이 프로젝트는 어디까지나 플래싱/주입 도구일 뿐, 상위 exploit 체인
-자체의 파일은 포함하지 않습니다). 소스에서 실행할 때는 스크립트 옆에, 빌드된
-앱을 쓸 때는 `~/Library/Application Support/SWITCH2Flasher-mac/` 안에 각각
-해당 폴더를 만들어 넣어야 합니다:
+자체의 파일은 포함하지 않습니다). **하지만 직접 준비하거나 빌드할 필요는
+없습니다 — 앱이 처음 필요할 때 세 가지를 모두 자동으로 다운로드합니다.**
+소스에서 실행할 때는 스크립트 옆에, 빌드된 앱을 쓸 때는
+`~/Library/Application Support/SWITCH2Flasher-mac/` 안에 저장되며, 어디
+있는지 신경 쓸 필요도 없습니다:
 
-| 폴더 | 들어갈 내용 | 출처 |
+| 폴더 | 내용 | 언제 받아오는지 |
 |---|---|---|
-| `resources/` | `firmware-s3.bin.gz`, `firmware-s2.bin.gz`, `firmware-esp32.bin.gz` | [CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition) 저장소의 `BUILD.md` 2단계대로 `arduino-cli`로 빌드한 뒤 `tools/gzip_new.py`로 압축 |
-| `sd/` | `manifest.txt` + kaiHEN SD 카드 파일들 | **직접 준비할 필요 없음** — 앱에서 **SD CIV7 FILES**를 처음 누르면 자동으로 다운로드됨 |
-| `pico/` | `.uf2` 파일 4개(Pico 1/2, US/JIS) | 그 저장소의 `BUILD.md` 4단계대로 업스트림에서 빌드 |
+| `resources/` | `firmware-s3.bin.gz`, `firmware-s2.bin.gz`, `firmware-esp32.bin.gz` | 앱 시작 시, 없으면 Windows 버전 공개 릴리스의 .exe에서 바로 추출 |
+| `sd/` | `manifest.txt` + kaiHEN SD 카드 파일들 | **SD CIV7 FILES**를 처음 누를 때 |
+| `pico/` | `.uf2` 파일 4개(Pico 1/2, US/JIS) | **FLASH PICO (BOOTSEL)**을 처음 누를 때 |
 
-**ESP32 플래싱만 쓰고 SD 카드/Pico 기능은 필요 없다면, `resources/`에 펌웨어
-3개만 넣어도 충분합니다.** 어떤 파일이 빠졌든 앱은 시작할 때 로그에 어떤 게
-없는지 표시할 뿐, 멈추지 않습니다.
+터미널도, `arduino-cli`도, GitHub에서 zip을 직접 받는 과정도 필요 없이 전부
+앱 안에서 처리됩니다. 한 번에 몇십 초 정도 인터넷이 필요하고(펌웨어·Pico
+파일 각각 약 5 MB), 한 번 받으면 로컬에 캐시되어 다시 받지 않습니다. 다운로드가
+실패해도(인터넷 연결이 없는 경우 등) 앱이 멈추지 않고 로그/상태줄에 실패를
+표시할 뿐이며, 그래도 README-MAC.md의 방법대로 직접 빌드해서 넣을 수 있습니다.
 
 ## 2단계 — 앱 실행
 
@@ -151,9 +155,9 @@ README의 "4단계 - 첫 실행"과 완전히 동일하니, 그 README를 따라
 ## 5단계(선택) — Pico 플래싱
 
 1. Pico의 BOOTSEL 버튼을 누른 채로 USB를 연결한 뒤 버튼을 놓습니다.
-2. **FLASH PICO (BOOTSEL)**을 누르면 뜨는 작은 창이 Pico를 자동으로
-   감지합니다(볼륨 이름은 보통 `RPI-RP2` 또는 `RP2350`이며, Finder에서 직접
-   찾아다닐 필요는 없습니다).
+2. **FLASH PICO (BOOTSEL)**을 누르면, 처음 열 때는 `.uf2` 파일 4개를 먼저
+   다운로드한 뒤(몇 초 정도) Pico를 자동으로 감지합니다(볼륨 이름은 보통
+   `RPI-RP2` 또는 `RP2350`이며, Finder에서 직접 찾아다닐 필요는 없습니다).
 3. 드롭다운에서 Pico 1인지 Pico 2인지, US인지 JIS 키보드 배열인지 선택합니다.
 4. **FLASH**를 누르면 됩니다 — 완료되면 Pico가 스스로 재부팅합니다.
 

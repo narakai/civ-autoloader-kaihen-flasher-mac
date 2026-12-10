@@ -8,6 +8,8 @@ Windows it appears as a drive letter; we look for the same signature
 import os
 import shutil
 
+from . import release_fetch
+
 VARIANTS = [
     ("Pico 1 (RP2040) - US", "civ7-pico1.uf2"),
     ("Pico 1 (RP2040) - JIS", "civ7-pico1-jis.uf2"),
@@ -46,6 +48,44 @@ def guess_variant_index(info_text):
     if "pico" in low:
         return 0
     return None
+
+
+def ensure_pico_files(pico_dir, log=None, repo=release_fetch.DEFAULT_REPO):
+    """Downloads any civ7-pico*.uf2 not already in pico_dir.
+
+    The Windows release zip ships these as plain files (built upstream
+    from Gezine's CivSwitch repo's PicoSwitch/), so — unlike the ESP32
+    firmware — no extraction trickery is needed, just a couple of ranged
+    reads out of that same release zip. Returns the set of variant names
+    now present (already-there ones included).
+    """
+    os.makedirs(pico_dir, exist_ok=True)
+    names = [v[1] for v in VARIANTS]
+    missing = [n for n in names if not os.path.isfile(os.path.join(pico_dir, n))]
+    present = set(names) - set(missing)
+    if not missing:
+        return present
+
+    if log:
+        log("Fetching Pico UF2 files from the {} release...".format(repo))
+    tag, zip_url = release_fetch.latest_release_zip_url(repo=repo)
+    zf = release_fetch.open_remote_zip(zip_url)
+
+    got = set()
+    for name in missing:
+        member = "pico/" + name
+        if member not in zf.namelist():
+            if log:
+                log("Release " + tag + " has no " + member)
+            continue
+        data = release_fetch.read_zip_member(zf, member)
+        with open(os.path.join(pico_dir, name), "wb") as f:
+            f.write(data)
+        got.add(name)
+        if log:
+            log("Saved " + name + " ({} bytes)".format(len(data)))
+
+    return present | got
 
 
 def flash(pico_dir, variant_index, mount_point=None):

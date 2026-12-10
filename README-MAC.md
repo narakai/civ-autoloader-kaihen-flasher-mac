@@ -54,8 +54,11 @@ steps, or just run `xattr -cr SWITCH2-Mac-Flasher.app` once instead.
 The `.dmg` contains only this project's own code plus `pyserial` and
 `esptool` (both generic MIT/BSD tools for any ESP32/serial device). It does
 **not** contain any CivSwitchFS-kaiHEN firmware, kaiHEN SD files, or Pico
-UF2s — see the table below for where those come from. This is a flashing/
-injection tool, not a copy of the exploit chain's own payloads.
+UF2s — this is a flashing/injection tool, not a copy of the exploit chain's
+own payloads. The running app does fetch all three automatically on first
+use, at runtime, straight from the Windows build's own public release (see
+the table below) — nothing is bundled into this dmg, same distinction
+`lib/sd_installer.py`'s SD download already drew before this.
 
 To build it yourself instead of waiting for CI:
 
@@ -77,18 +80,20 @@ identity and does nothing to satisfy Gatekeeper, hence the right-click/
 
 ## What it needs next to the script (not in git, same as Windows)
 
-| Folder | Contents | How to produce it |
+| Folder | Contents | Where it comes from |
 |---|---|---|
-| `resources/` | `firmware-s3.bin.gz`, `firmware-s2.bin.gz`, `firmware-esp32.bin.gz` | Build with `arduino-cli` per the [CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition) repo's `BUILD.md` step 2, then gzip with its `tools/gzip_new.py` (same files the Windows build embeds as resources — reuse them here as plain gzip files instead). |
-| `sd/` | `manifest.txt` + the kaiHEN SD tree | Build with that repo's `tools/build_sd_sets.py`, or just launch the app and open **SD CIV7 FILES** — the same manifest-driven downloader the Windows app uses (`SdInstaller.EnsureSource`) is ported in `lib/sd_installer.py` and fetches/extracts it on first use. |
-| `pico/` | `civ7-pico1.uf2`, `civ7-pico1-jis.uf2`, `civ7-pico2.uf2`, `civ7-pico2-jis.uf2` | Built upstream per that repo's `BUILD.md` step 4 (`PicoSwitch/build_all.sh`). |
+| `resources/` | `firmware-s3.bin.gz`, `firmware-s2.bin.gz`, `firmware-esp32.bin.gz` | **Automatic.** The app pulls these straight out of the Windows build's own published `.exe` (its release zip, read with a few HTTP range requests — see `lib/release_fetch.py`, `lib/firmware_installer.py`) the first time it starts without them. No `arduino-cli`, no manual placement. Building them yourself with `arduino-cli` per [CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition)'s `BUILD.md` step 2 + `tools/gzip_new.py` still works as a fallback/override. |
+| `sd/` | `manifest.txt` + the kaiHEN SD tree | **Automatic.** Opening **SD CIV7 FILES** fetches/extracts it on first use if missing (`lib/sd_installer.py`, same manifest-driven downloader the Windows app's `SdInstaller.EnsureSource` uses). |
+| `pico/` | `civ7-pico1.uf2`, `civ7-pico1-jis.uf2`, `civ7-pico2.uf2`, `civ7-pico2-jis.uf2` | **Automatic.** Opening **FLASH PICO (BOOTSEL)** fetches any missing ones from the same Windows release zip (`lib/pico_flash.py`'s `ensure_pico_files`) — these are already plain files in that zip, no extraction needed. |
 
 None of these three folders ship in this repo or in the built `.dmg` — same
 split as the Windows build: this project is the flashing/injection tool,
-not a copy of the upstream exploit chain's own files. Missing firmware
-files aren't fatal either way: the app still starts, still detects boards
-and serial ports, still handles SD cards and Pico — it just reports which
-chip it has no image for until you add it.
+not a copy of the upstream exploit chain's own files; everything above is
+fetched at runtime from that project's own public release, not bundled.
+All three fetches are one-time (cached next to the script, or in
+`~/Library/Application Support/SWITCH2Flasher-mac/` for the built `.app`)
+and non-fatal if they fail — e.g. offline — the app still starts, still
+detects boards/serial ports, and reports what it's still missing.
 
 Running as a plain script, these three folders go next to
 `switch2_flasher_mac.py` as always. Running the built `.app`, they go in
