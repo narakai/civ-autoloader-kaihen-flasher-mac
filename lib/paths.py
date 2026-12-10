@@ -13,8 +13,33 @@ import uuid
 APP_FOLDER_NAME = "SWITCH2Flasher"
 
 
+def is_frozen():
+    """True when running inside a PyInstaller-built .app, not a plain script."""
+    return bool(getattr(sys, "frozen", False))
+
+
+def bundle_dir():
+    """Where PyInstaller unpacked this app's own data files (read-only).
+
+    Only meaningful when is_frozen(). Holds the bundled esptool-bin helper
+    and nothing else third-party: no firmware, no kaiHEN SD files, no Pico
+    UF2s ship inside the app bundle (see packaging/build_mac.sh).
+    """
+    return getattr(sys, "_MEIPASS", root_dir())
+
+
 def root_dir():
-    """The flasher-app-mac/ directory (one level above lib/)."""
+    """Where resources/, sd/ and pico/ are looked for.
+
+    Running as a plain script: the flasher-app-mac/ directory (one level
+    above lib/), same as always. Running as a frozen .app: a writable
+    per-user folder instead, since the .app bundle itself is read-only
+    (and may be code-signed, which forbids writing inside it) — the user
+    builds/downloads resources/sd/pico into this folder next to the app,
+    same three folders, just not inside the bundle.
+    """
+    if is_frozen():
+        return os.path.expanduser(os.path.join("~/Library/Application Support", APP_FOLDER_NAME + "-mac"))
     return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -47,6 +72,22 @@ def app_data_dir():
         if _writable(candidate):
             return candidate
     raise IOError("No writable data folder was available." + (str(last_err) if last_err else ""))
+
+
+def bundled_esptool_path():
+    """Path to the esptool helper binary PyInstaller ships inside the app.
+
+    Built as its own tiny PyInstaller executable (packaging/esptool_entry.py)
+    because the frozen app has no `python3 -m esptool` to fall back on — the
+    app bundle isn't a Python installation, just this one process. This is
+    the generic, MIT-licensed esptool CLI (flashes any ESP32 board); nothing
+    game- or console-specific ships with it. Returns None when not frozen or
+    not found (caller falls back to the venv/system esptool).
+    """
+    if not is_frozen():
+        return None
+    candidate = os.path.join(bundle_dir(), "esptool-bin", "esptool")
+    return candidate if os.path.isfile(candidate) else None
 
 
 def resource_dir():

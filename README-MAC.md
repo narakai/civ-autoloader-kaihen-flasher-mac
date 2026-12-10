@@ -25,7 +25,6 @@ Python's standard library plus two small pip packages (`pyserial`,
 ## Setup
 
 ```bash
-cd flasher-app-mac
 ./setup.sh
 ```
 
@@ -39,17 +38,58 @@ Run it:
 ./venv/bin/python3 switch2_flasher_mac.py
 ```
 
+## Prebuilt .app / .dmg
+
+GitHub Actions ([.github/workflows/build-dmg.yml](.github/workflows/build-dmg.yml))
+builds `SWITCH2-Mac-Flasher.dmg` on every push to `main` and publishes it to
+the repo's rolling `latest` release, plus as a workflow artifact on every
+push/PR. It's unsigned (no Apple Developer ID — see "Why unsigned" below),
+so after unzipping: right-click the app → **Open** once, or
+`xattr -cr SWITCH2-Mac-Flasher.app`.
+
+The `.dmg` contains only this project's own code plus `pyserial` and
+`esptool` (both generic MIT/BSD tools for any ESP32/serial device). It does
+**not** contain any CivSwitchFS-kaiHEN firmware, kaiHEN SD files, or Pico
+UF2s — see the table below for where those come from. This is a flashing/
+injection tool, not a copy of the exploit chain's own payloads.
+
+To build it yourself instead of waiting for CI:
+
+```bash
+./packaging/build_mac.sh
+```
+
+Output: `dist/SWITCH2-Mac-Flasher.app` and `dist/SWITCH2-Mac-Flasher.dmg`.
+
+### Why unsigned
+
+There's no Apple Developer ID Application certificate behind this build
+(see the project discussion — signing this with a real developer identity
+would tie a personal Apple account to a console-exploit tool, which isn't
+worth the risk). The build is ad-hoc signed only (`codesign --sign -`),
+which Apple Silicon requires just to run a binary at all; it carries no
+identity and does nothing to satisfy Gatekeeper, hence the right-click/
+`xattr` step above.
+
 ## What it needs next to the script (not in git, same as Windows)
 
 | Folder | Contents | How to produce it |
 |---|---|---|
-| `resources/` | `firmware-s3.bin.gz`, `firmware-s2.bin.gz`, `firmware-esp32.bin.gz` | Build with `arduino-cli` per [`BUILD.md`](../BUILD.md) step 2, then gzip with [`tools/gzip_new.py`](../tools/gzip_new.py) (same files the Windows build embeds as resources — reuse them here as plain gzip files instead). |
-| `sd/` | `manifest.txt` + the kaiHEN SD tree | Build with [`tools/build_sd_sets.py`](../tools/build_sd_sets.py), or just launch the app and open **SD CIV7 FILES** — the same manifest-driven downloader the Windows app uses (`SdInstaller.EnsureSource`) is ported in `lib/sd_installer.py` and fetches/extracts it on first use. |
-| `pico/` | `civ7-pico1.uf2`, `civ7-pico1-jis.uf2`, `civ7-pico2.uf2`, `civ7-pico2-jis.uf2` | Built upstream per `BUILD.md` step 4 (`PicoSwitch/build_all.sh`). |
+| `resources/` | `firmware-s3.bin.gz`, `firmware-s2.bin.gz`, `firmware-esp32.bin.gz` | Build with `arduino-cli` per the [CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/narakai/CivSwitchFS-kaiHEN-Safe-Edition) repo's `BUILD.md` step 2, then gzip with its `tools/gzip_new.py` (same files the Windows build embeds as resources — reuse them here as plain gzip files instead). |
+| `sd/` | `manifest.txt` + the kaiHEN SD tree | Build with that repo's `tools/build_sd_sets.py`, or just launch the app and open **SD CIV7 FILES** — the same manifest-driven downloader the Windows app uses (`SdInstaller.EnsureSource`) is ported in `lib/sd_installer.py` and fetches/extracts it on first use. |
+| `pico/` | `civ7-pico1.uf2`, `civ7-pico1-jis.uf2`, `civ7-pico2.uf2`, `civ7-pico2-jis.uf2` | Built upstream per that repo's `BUILD.md` step 4 (`PicoSwitch/build_all.sh`). |
 
-Missing firmware files aren't fatal: the app still starts, still detects
-boards and serial ports, still handles SD cards and Pico — it just reports
-which chip it has no image for until you add it.
+None of these three folders ship in this repo or in the built `.dmg` — same
+split as the Windows build: this project is the flashing/injection tool,
+not a copy of the upstream exploit chain's own files. Missing firmware
+files aren't fatal either way: the app still starts, still detects boards
+and serial ports, still handles SD cards and Pico — it just reports which
+chip it has no image for until you add it.
+
+Running as a plain script, these three folders go next to
+`switch2_flasher_mac.py` as always. Running the built `.app`, they go in
+`~/Library/Application Support/SWITCH2Flasher-mac/` instead (the bundle
+itself is read-only) — `lib/paths.py` picks whichever applies.
 
 ## Feature parity with `flasher-app/app.cs`
 

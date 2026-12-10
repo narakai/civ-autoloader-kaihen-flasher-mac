@@ -61,6 +61,12 @@ class ToolsError(Exception):
 
 def esptool_command():
     """Return the argv prefix used to invoke esptool."""
+    bundled = paths.bundled_esptool_path()
+    if bundled:
+        # Frozen .app: sys.executable is this app's own binary, not a
+        # python3 you can `-m esptool` with, so use the esptool helper
+        # PyInstaller packaged alongside it instead.
+        return [bundled]
     on_path = shutil.which("esptool")
     if on_path:
         return [on_path]

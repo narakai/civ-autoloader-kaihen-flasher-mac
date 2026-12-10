@@ -1,6 +1,7 @@
 venv/
 __pycache__/
 *.pyc
+.idea/
 SWITCH2Flasher-data/
 resources/*.bin
 resources/*.bin.gz
@@ -8,3 +9,11 @@ resources/esptool
 sd/
 sd-seedsow/
 pico/*.uf2
+
+# PyInstaller build output (packaging/build_mac.sh)
+/build/
+/dist/
+packaging/.build-venv/
+packaging/build-esptool/
+packaging/dist-esptool/
+packaging/*.spec
