@@ -1,7 +1,9 @@
 # CivSwitchFS-kaiHEN Safe Edition Flasher — macOS
 
-Chinese step-by-step usage guide: [操作说明.md](操作说明.md). This file covers
-the port itself — what maps to what, and what's verified.
+Step-by-step usage guide (incl. the Gatekeeper walkthrough for the
+unsigned app) in [简体中文](操作说明.md) · [繁體中文](操作說明-繁體.md) ·
+[English](USAGE-EN.md) · [한국어](USAGE-KO.md). This file covers the port
+itself — what maps to what, and what's verified.
 
 A macOS GUI with the same feature set as the Windows `flasher-app/` tool:
 flash an ESP32 / ESP32-S2 / ESP32-S3 with the CivSwitchFS-kaiHEN firmware,
@@ -44,8 +46,10 @@ GitHub Actions ([.github/workflows/build-dmg.yml](.github/workflows/build-dmg.ym
 builds `SWITCH2-Mac-Flasher.dmg` on every push to `main` and publishes it to
 the repo's rolling `latest` release, plus as a workflow artifact on every
 push/PR. It's unsigned (no Apple Developer ID — see "Why unsigned" below),
-so after unzipping: right-click the app → **Open** once, or
-`xattr -cr SWITCH2-Mac-Flasher.app`.
+so after unzipping, current macOS needs a trip through **System Settings →
+Privacy & Security → Open Anyway** (right-click → Open alone doesn't
+reliably work anymore) — see the usage guide linked above for the exact
+steps, or just run `xattr -cr SWITCH2-Mac-Flasher.app` once instead.
 
 The `.dmg` contains only this project's own code plus `pyserial` and
 `esptool` (both generic MIT/BSD tools for any ESP32/serial device). It does
