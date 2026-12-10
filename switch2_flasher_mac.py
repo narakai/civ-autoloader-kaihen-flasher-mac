@@ -451,17 +451,21 @@ class MainWindow(tk.Tk):
         self.log_text.insert("1.0", "Ready. Plug in an ESP32, ESP32-S2 or ESP32-S3 with a USB data cable.\n")
         self.log_text.configure(state="disabled")
 
-        footer = tk.Frame(card, bg="white")
-        footer.pack(fill="x", padx=16, pady=10)
-
-        left = tk.Frame(footer, bg="white")
-        left.pack(side="left")
-        ttk.Button(left, text="FLASH PICO (BOOTSEL)", command=self.open_pico).pack(side="left")
+        # Two separate rows, not one: the Pico status text's length varies
+        # (it can grow to include a /Volumes/... mount path), and packing it
+        # side-by-side with the right-hand buttons in the same row let it
+        # push CREDITS/CHECK FOR UPDATES past the window's right edge.
+        footer_top = tk.Frame(card, bg="white")
+        footer_top.pack(fill="x", padx=16, pady=(10, 2))
+        ttk.Button(footer_top, text="FLASH PICO (BOOTSEL)", command=self.open_pico).pack(side="left")
         self.pico_var = tk.StringVar(value="pico: not in BOOTSEL")
-        tk.Label(left, textvariable=self.pico_var, fg=MUTED, bg="white",
-                 font=("Helvetica", 8, "bold")).pack(side="left", padx=10)
+        tk.Label(footer_top, textvariable=self.pico_var, fg=MUTED, bg="white",
+                 font=("Helvetica", 8, "bold"), wraplength=380, justify="left").pack(
+            side="left", padx=10)
 
-        right = tk.Frame(footer, bg="white")
+        footer_bottom = tk.Frame(card, bg="white")
+        footer_bottom.pack(fill="x", padx=16, pady=(2, 10))
+        right = tk.Frame(footer_bottom, bg="white")
         right.pack(side="right")
         ttk.Button(right, text="CREDITS", command=self.open_credits).pack(side="left", padx=4)
         ttk.Button(right, text="CHECK FOR UPDATES", command=self.check_upstream).pack(side="left", padx=4)
