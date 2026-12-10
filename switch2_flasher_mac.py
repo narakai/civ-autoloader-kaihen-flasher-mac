@@ -373,7 +373,7 @@ class MainWindow(tk.Tk):
     def __init__(self):
         super().__init__()
         self.title("CivSwitchFS-kaiHEN Safe Edition Flasher")
-        self.geometry("660x600")
+        self.geometry("660x648")
         self.resizable(False, False)
         self.configure(bg=RED)
 
@@ -392,7 +392,7 @@ class MainWindow(tk.Tk):
     # -- UI -------------------------------------------------------------
     def _build_ui(self):
         card = tk.Frame(self, bg="white")
-        card.place(x=24, y=24, width=612, height=552)
+        card.place(x=24, y=24, width=612, height=600)
 
         header = tk.Frame(card, bg="white")
         header.pack(fill="x", padx=16, pady=(12, 0))
