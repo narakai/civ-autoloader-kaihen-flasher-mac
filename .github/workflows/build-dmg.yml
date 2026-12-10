@@ -28,6 +28,17 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The runner's own /usr/bin/python3 and a plain Homebrew `python3` can
+      # both be missing tkinter (Homebrew splits it into a separate
+      # python-tk@X.Y keg that PyInstaller's analysis doesn't reliably pick
+      # up), which makes build_mac.sh silently produce a .app that crashes
+      # on launch with "Standard library module 'tkinter' was not found".
+      # actions/setup-python's CPython builds bundle Tcl/Tk properly, so
+      # pin one of those instead of trusting whatever python3 is on PATH.
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
       - name: Build .app and .dmg
         run: ./packaging/build_mac.sh
 

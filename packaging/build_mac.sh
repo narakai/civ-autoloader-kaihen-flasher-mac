@@ -20,6 +20,30 @@ DIST_DIR="dist"
 WORK_DIR="build"
 APP_NAME="SWITCH2-Mac-Flasher"
 
+# A python3 whose tkinter isn't real (Homebrew's plain `python3` splits
+# _tkinter into a separate python-tk@X.Y keg that PyInstaller's analysis
+# does not reliably discover) builds a venv and an app that look fine but
+# crash on launch with "Standard library module 'tkinter' was not found".
+# Catch that here, before spending minutes on a build that will not run,
+# and on a dev machine try to fix it with Homebrew the same way setup.sh
+# does; CI instead pins a tkinter-complete interpreter via
+# actions/setup-python (see build-dmg.yml) so this should already pass there.
+echo "== Checking python3 has a real tkinter =="
+if ! python3 -c "import tkinter" >/dev/null 2>&1; then
+  if command -v brew >/dev/null 2>&1; then
+    PYVER=$(python3 -c 'import sys; print("%d.%d" % sys.version_info[:2])')
+    echo "python3's tkinter is missing; trying: brew install python-tk@${PYVER}"
+    brew install "python-tk@${PYVER}" || true
+  fi
+  if ! python3 -c "import tkinter" >/dev/null 2>&1; then
+    echo "ERROR: python3 ($(command -v python3)) cannot import tkinter." >&2
+    echo "Building from this interpreter would produce a .app that crashes on launch." >&2
+    echo "Install a tkinter-complete Python (e.g. python.org's installer, or" >&2
+    echo "'brew install python-tk@<version>' for this python3) and retry." >&2
+    exit 1
+  fi
+fi
+
 echo "== Setting up build venv =="
 python3 -m venv "$BUILD_VENV"
 "$BUILD_VENV/bin/pip" install --quiet --upgrade pip
@@ -27,6 +51,13 @@ python3 -m venv "$BUILD_VENV"
 
 PY="$BUILD_VENV/bin/python3"
 PYI="$BUILD_VENV/bin/pyinstaller"
+
+echo "== Checking the build venv itself can import tkinter =="
+"$PY" -c "import tkinter" || {
+  echo "ERROR: the build venv's python3 cannot import tkinter even though" >&2
+  echo "the outer python3 could — this would still produce a crashing .app." >&2
+  exit 1
+}
 
 echo "== Building bundled esptool helper =="
 rm -rf packaging/build-esptool packaging/dist-esptool
@@ -52,6 +83,26 @@ if [ ! -d "$APP_PATH" ]; then
   echo "Build failed: $APP_PATH not found" >&2
   exit 1
 fi
+
+echo "== Verifying tkinter actually made it into the bundle =="
+if ! find "$APP_PATH" -iname "_tkinter*" | grep -q .; then
+  echo "ERROR: $APP_PATH has no _tkinter extension bundled — it will crash" >&2
+  echo "on launch with 'Standard library module tkinter was not found'." >&2
+  exit 1
+fi
+
+echo "== Smoke-testing the built binary (expect no tkinter error) =="
+SMOKE_LOG="$WORK_DIR/smoke-test.log"
+"$APP_PATH/Contents/MacOS/$APP_NAME" >"$SMOKE_LOG" 2>&1 &
+SMOKE_PID=$!
+sleep 3
+if ! kill -0 "$SMOKE_PID" 2>/dev/null; then
+  echo "ERROR: $APP_NAME exited on its own within 3s. Output:" >&2
+  cat "$SMOKE_LOG" >&2
+  exit 1
+fi
+kill "$SMOKE_PID" 2>/dev/null
+wait "$SMOKE_PID" 2>/dev/null || true
 
 echo "== Ad-hoc signing (no Developer ID; just satisfies the local Gatekeeper/arm64 signature requirement) =="
 codesign --force --deep --sign - "$APP_PATH"
