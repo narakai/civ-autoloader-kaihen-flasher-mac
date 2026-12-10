@@ -1,0 +1,10 @@
+venv/
+__pycache__/
+*.pyc
+SWITCH2Flasher-data/
+resources/*.bin
+resources/*.bin.gz
+resources/esptool
+sd/
+sd-seedsow/
+pico/*.uf2
