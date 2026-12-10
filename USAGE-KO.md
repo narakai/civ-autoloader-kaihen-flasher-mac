@@ -77,7 +77,7 @@ Windows 버전과 마찬가지로, 이 파일들은 저장소나 빌드된 dmg �
 
 | 폴더 | 들어갈 내용 | 출처 |
 |---|---|---|
-| `resources/` | `firmware-s3.bin.gz`, `firmware-s2.bin.gz`, `firmware-esp32.bin.gz` | [CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/narakai/CivSwitchFS-kaiHEN-Safe-Edition) 저장소의 `BUILD.md` 2단계대로 `arduino-cli`로 빌드한 뒤 `tools/gzip_new.py`로 압축 |
+| `resources/` | `firmware-s3.bin.gz`, `firmware-s2.bin.gz`, `firmware-esp32.bin.gz` | [CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition) 저장소의 `BUILD.md` 2단계대로 `arduino-cli`로 빌드한 뒤 `tools/gzip_new.py`로 압축 |
 | `sd/` | `manifest.txt` + kaiHEN SD 카드 파일들 | **직접 준비할 필요 없음** — 앱에서 **SD CIV7 FILES**를 처음 누르면 자동으로 다운로드됨 |
 | `pico/` | `.uf2` 파일 4개(Pico 1/2, US/JIS) | 그 저장소의 `BUILD.md` 4단계대로 업스트림에서 빌드 |
 
@@ -115,7 +115,7 @@ Windows 버전과 비슷하게 생긴 창이 뜹니다:
 
 플래싱이 끝나면 보드가 스스로 `SWITCH2`라는 이름의 Wi-Fi(비밀번호
 `12345678`)를 만듭니다. 이후 과정은
-[CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/narakai/CivSwitchFS-kaiHEN-Safe-Edition)
+[CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition)
 README의 "4단계 - 첫 실행"과 완전히 동일하니, 그 README를 따라 진행하면
 됩니다.
 
@@ -162,7 +162,7 @@ README의 "4단계 - 첫 실행"과 완전히 동일하니, 그 README를 따라
 **CHECK FOR UPDATES**는 상위 펌웨어에 새 버전이 있는지 GitHub에 물어볼
 뿐이며, 어떤 것도 자동으로 다시 빌드하지 않습니다. 실제로 펌웨어를
 업데이트하려면
-[CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/narakai/CivSwitchFS-kaiHEN-Safe-Edition)의
+[CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition)의
 `BUILD.md` 2단계(`arduino-cli` 빌드 + `gzip_new.py` 압축)를 다시 한 번
 수행한 뒤 `resources/`의 파일을 교체하면 됩니다.
 
@@ -197,6 +197,6 @@ README의 "4단계 - 첫 실행"과 완전히 동일하니, 그 README를 따라
 "UPDATE FROM S8N"처럼 펌웨어를 원클릭으로 다시 빌드하는 자동화 과정은
 포팅하지 않았습니다 — 그 단계 자체가 이미 플랫폼에 상관없이 동작하기
 때문입니다(`node`/`python3`/`arduino-cli`). Mac에서는
-[CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/narakai/CivSwitchFS-kaiHEN-Safe-Edition)의
+[CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition)의
 `BUILD.md`에 있는 명령어를 직접 한 번 실행하는 쪽이 더 간단하고 확실해서,
 따로 버튼을 만들 필요는 없었습니다.

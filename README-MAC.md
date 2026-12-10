@@ -79,7 +79,7 @@ identity and does nothing to satisfy Gatekeeper, hence the right-click/
 
 | Folder | Contents | How to produce it |
 |---|---|---|
-| `resources/` | `firmware-s3.bin.gz`, `firmware-s2.bin.gz`, `firmware-esp32.bin.gz` | Build with `arduino-cli` per the [CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/narakai/CivSwitchFS-kaiHEN-Safe-Edition) repo's `BUILD.md` step 2, then gzip with its `tools/gzip_new.py` (same files the Windows build embeds as resources — reuse them here as plain gzip files instead). |
+| `resources/` | `firmware-s3.bin.gz`, `firmware-s2.bin.gz`, `firmware-esp32.bin.gz` | Build with `arduino-cli` per the [CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition) repo's `BUILD.md` step 2, then gzip with its `tools/gzip_new.py` (same files the Windows build embeds as resources — reuse them here as plain gzip files instead). |
 | `sd/` | `manifest.txt` + the kaiHEN SD tree | Build with that repo's `tools/build_sd_sets.py`, or just launch the app and open **SD CIV7 FILES** — the same manifest-driven downloader the Windows app uses (`SdInstaller.EnsureSource`) is ported in `lib/sd_installer.py` and fetches/extracts it on first use. |
 | `pico/` | `civ7-pico1.uf2`, `civ7-pico1-jis.uf2`, `civ7-pico2.uf2`, `civ7-pico2-jis.uf2` | Built upstream per that repo's `BUILD.md` step 4 (`PicoSwitch/build_all.sh`). |
 

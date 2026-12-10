@@ -6,7 +6,7 @@
 
 ## 简体中文
 
-这是 [CivSwitchFS-kaiHEN Safe Edition](https://github.com/narakai/CivSwitchFS-kaiHEN-Safe-Edition)
+这是 [CivSwitchFS-kaiHEN Safe Edition](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition)
 Windows 版刷写工具的非官方 macOS 移植版(Python + Tkinter),功能一样:自动
 识别并刷写 ESP32 固件、向 SD 卡注入 kaiHEN 文件(带哈希校验)、刷写 Pico
 (BOOTSEL)。**这个项目本身只是刷写/注入工具,不包含、也不分发
@@ -30,7 +30,7 @@ CivSwitchFS-kaiHEN 固件、kaiHEN 的 SD 卡文件或 Pico UF2 ——那些来�
 
 ## 繁體中文
 
-這是 [CivSwitchFS-kaiHEN Safe Edition](https://github.com/narakai/CivSwitchFS-kaiHEN-Safe-Edition)
+這是 [CivSwitchFS-kaiHEN Safe Edition](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition)
 Windows 版燒錄工具的非官方 macOS 移植版(Python + Tkinter),功能一致:自動
 偵測並燒錄 ESP32 韌體、向 SD 卡注入 kaiHEN 檔案(含雜湊校驗)、燒錄 Pico
 (BOOTSEL)。**本專案本身只是燒錄/注入工具,不包含、也不散布
@@ -55,7 +55,7 @@ CivSwitchFS-kaiHEN 韌體、kaiHEN 的 SD 卡檔案或 Pico UF2——那些來�
 ## English
 
 An unofficial macOS port (Python + Tkinter) of the Windows flasher from
-[CivSwitchFS-kaiHEN Safe Edition](https://github.com/narakai/CivSwitchFS-kaiHEN-Safe-Edition):
+[CivSwitchFS-kaiHEN Safe Edition](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition):
 same feature set — auto-detect and flash an ESP32, inject the kaiHEN files
 onto an SD card with hash verification, and flash a Pico over BOOTSEL.
 **This project is the flashing/injection tool only. It does not contain,
@@ -81,7 +81,7 @@ only on hardware you own, at your own risk.
 
 ## 한국어
 
-[CivSwitchFS-kaiHEN Safe Edition](https://github.com/narakai/CivSwitchFS-kaiHEN-Safe-Edition)
+[CivSwitchFS-kaiHEN Safe Edition](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition)
 Windows용 플래셔 도구를 Python + Tkinter로 포팅한 비공식 macOS 버전입니다.
 기능은 동일합니다: ESP32 자동 감지 및 펌웨어 플래싱, 해시 검증을 거친
 kaiHEN 파일의 SD 카드 주입, BOOTSEL을 통한 Pico 플래싱. **이 프로젝트는

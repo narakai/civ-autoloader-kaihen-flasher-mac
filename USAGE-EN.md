@@ -84,7 +84,7 @@ packaged app:
 
 | Folder | Contents | Where it comes from |
 |---|---|---|
-| `resources/` | `firmware-s3.bin.gz`, `firmware-s2.bin.gz`, `firmware-esp32.bin.gz` | Build with `arduino-cli` per the [CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/narakai/CivSwitchFS-kaiHEN-Safe-Edition) repo's `BUILD.md` step 2, then gzip with its `tools/gzip_new.py` |
+| `resources/` | `firmware-s3.bin.gz`, `firmware-s2.bin.gz`, `firmware-esp32.bin.gz` | Build with `arduino-cli` per the [CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition) repo's `BUILD.md` step 2, then gzip with its `tools/gzip_new.py` |
 | `sd/` | `manifest.txt` + the kaiHEN SD tree | **Nothing to do** — the first time you click **SD CIV7 FILES** in the app it downloads it automatically |
 | `pico/` | The four `.uf2` files (Pico 1/2, US/JIS) | Built upstream per that repo's `BUILD.md` step 4 |
 
@@ -124,7 +124,7 @@ A window opens, looking much like the Windows version:
 
 Once flashed, the board creates its own `SWITCH2` Wi-Fi network (password
 `12345678`). What comes next is exactly the same as "Step 4 — First run"
-in the [CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/narakai/CivSwitchFS-kaiHEN-Safe-Edition)
+in the [CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition)
 README — follow that from here.
 
 ### If the board isn't found
@@ -173,7 +173,7 @@ overwritten; everything else is left alone — the card is never reformatted.
 **CHECK FOR UPDATES** just asks GitHub whether a newer upstream firmware
 exists — it's informational only, it doesn't rebuild anything
 automatically. To actually update the firmware, follow step 2 of
-[CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/narakai/CivSwitchFS-kaiHEN-Safe-Edition)'s
+[CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition)'s
 `BUILD.md` again (`arduino-cli` compile + `gzip_new.py`) and replace the
 files in `resources/`.
 
@@ -210,5 +210,5 @@ The "UPDATE FROM S8N" one-click rebuild pipeline wasn't ported, because
 that step is already cross-platform as written (`node`/`python3`/
 `arduino-cli`) — on a Mac it's simpler and more reliable to just run the
 commands in
-[CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/narakai/CivSwitchFS-kaiHEN-Safe-Edition)'s
+[CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition)'s
 `BUILD.md` by hand; a dedicated button wasn't worth adding for it.
