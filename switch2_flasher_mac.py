@@ -27,7 +27,6 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lib import esp32_flash, firmware_installer, mac_disks, net, paths, pico_flash, sd_installer  # noqa: E402
 
 RED = "#E60012"
-RED_DARK = "#C1000F"
 CYAN = "#00C3E3"
 INK = "#1A1A1A"
 MUTED = "#6B6B6B"
@@ -43,6 +42,22 @@ def run_async(fn, *args, **kwargs):
     t = threading.Thread(target=fn, args=args, kwargs=kwargs, daemon=True)
     t.start()
     return t
+
+
+class FlatButton(tk.Label):
+    """A colored button. Aqua ignores bg on tk.Button, so draw it as a Label."""
+
+    def __init__(self, master, command, **kwargs):
+        kwargs.setdefault("disabledforeground", "white")
+        super().__init__(master, **kwargs)
+        self.command = command
+        self.bind("<ButtonRelease-1>", self._on_release)
+
+    def _on_release(self, event):
+        inside = (0 <= event.x < self.winfo_width()
+                  and 0 <= event.y < self.winfo_height())
+        if inside and str(self.cget("state")) != "disabled":
+            self.command()
 
 
 class CreditsWindow(tk.Toplevel):
@@ -84,103 +99,6 @@ macOS port of the Windows flasher app.
         text.configure(state="disabled")
         text.pack(fill="both", expand=True)
         ttk.Button(self, text="Close", command=self.destroy).pack(pady=8)
-
-
-class PicoWindow(tk.Toplevel):
-    def __init__(self, master):
-        super().__init__(master)
-        self.title("Flash Pico (BOOTSEL)")
-        self.geometry("520x230")
-        self.resizable(False, False)
-        self.pico_dir = paths.pico_dir()
-
-        ttk.Label(
-            self,
-            text="1. Hold BOOTSEL  2. plug the Pico in  3. release  4. press FLASH",
-            wraplength=480,
-        ).pack(anchor="w", padx=16, pady=(14, 8))
-
-        row = ttk.Frame(self)
-        row.pack(anchor="w", padx=16, fill="x")
-        self.variant_var = tk.StringVar(value=pico_flash.VARIANTS[0][0])
-        self.variant_box = ttk.Combobox(
-            row, textvariable=self.variant_var, state="readonly", width=28,
-            values=[v[0] for v in pico_flash.VARIANTS],
-        )
-        self.variant_box.pack(side="left")
-        ttk.Button(row, text="Refresh", command=self.detect).pack(side="left", padx=8)
-
-        self.flash_btn = ttk.Button(self, text="FLASH", command=self.do_flash, state="disabled")
-        self.flash_btn.pack(anchor="w", padx=16, pady=14)
-
-        self.status_var = tk.StringVar(value="Waiting for a BOOTSEL drive (RPI-RP2 or RP2350).")
-        ttk.Label(self, textvariable=self.status_var, wraplength=480).pack(
-            anchor="w", padx=16, fill="x")
-
-        ttk.Button(self, text="Close", command=self.destroy).pack(side="right", padx=16, pady=10)
-
-        self.detect()
-        self._watch()
-        self._fetch_uf2s()
-
-    def _fetch_uf2s(self):
-        names = [v[1] for v in pico_flash.VARIANTS]
-        missing = [n for n in names if not os.path.isfile(os.path.join(self.pico_dir, n))]
-        if not missing:
-            return
-        self.flash_btn.configure(state="disabled")
-        prior = self.status_var.get()
-        self.status_var.set("Downloading Pico UF2 files (first use only)...")
-
-        def log(msg):
-            self.after(0, lambda: self.status_var.set(msg))
-
-        def work():
-            try:
-                pico_flash.ensure_pico_files(self.pico_dir, log=log)
-                self.after(0, self._fetch_uf2s_done, None, prior)
-            except Exception as exc:  # noqa: BLE001
-                self.after(0, self._fetch_uf2s_done, str(exc), prior)
-
-        run_async(work)
-
-    def _fetch_uf2s_done(self, error, prior):
-        if error:
-            self.status_var.set(
-                "Could not download Pico UF2 files automatically: " + error +
-                " (you can also build them yourself — see README-MAC.md).")
-        else:
-            self.status_var.set(prior)
-        self.detect()
-
-    def _watch(self):
-        if not self.winfo_exists():
-            return
-        self.detect()
-        self.after(1500, self._watch)
-
-    def detect(self):
-        drive = pico_flash.find_bootsel_drive()
-        self.flash_btn.configure(state=("normal" if drive else "disabled"))
-        if not drive:
-            self.status_var.set("No BOOTSEL drive found. Hold BOOTSEL and plug the Pico in.")
-            return
-        info = pico_flash.read_info(drive)
-        idx = pico_flash.guess_variant_index(info)
-        if idx is not None:
-            self.variant_box.current(idx)
-        first_line = info.splitlines()[0].strip() if info else ""
-        self.status_var.set("Found " + drive + (" (" + first_line + ")" if first_line else ""))
-
-    def do_flash(self):
-        idx = self.variant_box.current()
-        if idx < 0:
-            idx = 0
-        try:
-            target = pico_flash.flash(self.pico_dir, idx)
-            self.status_var.set("Flashed " + os.path.basename(target) + ". The Pico reboots by itself.")
-        except Exception as exc:  # noqa: BLE001 - surfaced to the user
-            self.status_var.set("Flash failed: " + str(exc))
 
 
 class SdCardWindow(tk.Toplevel):
@@ -382,10 +300,15 @@ class MainWindow(tk.Tk):
         self.scanning = False
         self.flashing = False
 
+        self.pico_dir = paths.pico_dir()
+        self.pico_drive = None
+        self.pico_flashing = False
+
         self._build_ui()
         self.protocol("WM_DELETE_WINDOW", self._on_close)
 
         self.after(200, self._init_tools)
+        self.after(300, self._init_pico_files)
         self._watch_pico()
         self._schedule_scan()
 
@@ -427,10 +350,9 @@ class MainWindow(tk.Tk):
         tk.Label(card, textvariable=self.port_var, fg=MUTED, bg="white", font=("Helvetica", 9)).pack(
             anchor="w", padx=18)
 
-        self.flash_btn = tk.Button(
+        self.flash_btn = FlatButton(
             card, text="WAITING FOR BOARD", font=("Helvetica", 15, "bold"),
-            fg="white", bg="#C8C8C8", activebackground=RED_DARK, relief="flat",
-            state="disabled", command=self.on_flash_click,
+            fg="white", bg="#C8C8C8", state="disabled", command=self.on_flash_click,
         )
         self.flash_btn.pack(fill="x", padx=16, pady=16, ipady=14)
 
@@ -450,17 +372,28 @@ class MainWindow(tk.Tk):
         self.log_text.insert("1.0", "Ready. Plug in an ESP32, ESP32-S2 or ESP32-S3 with a USB data cable.\n")
         self.log_text.configure(state="disabled")
 
-        # Two separate rows, not one: the Pico status text's length varies
-        # (it can grow to include a /Volumes/... mount path), and packing it
-        # side-by-side with the right-hand buttons in the same row let it
-        # push CREDITS/CHECK FOR UPDATES past the window's right edge.
+        # Pico flashing lives inline here now (no separate popup window), so
+        # it gets its own control row plus a full-width status row below it
+        # (the status text can grow to include a /Volumes/... mount path).
         footer_top = tk.Frame(card, bg="white")
         footer_top.pack(fill="x", padx=16, pady=(10, 2))
-        ttk.Button(footer_top, text="FLASH PICO (BOOTSEL)", command=self.open_pico).pack(side="left")
+        tk.Label(footer_top, text="PICO:", font=("Helvetica", 9, "bold"),
+                 fg=MUTED, bg="white").pack(side="left")
+        self.pico_variant_var = tk.StringVar(value=pico_flash.VARIANTS[0][0])
+        self.pico_variant_box = ttk.Combobox(
+            footer_top, textvariable=self.pico_variant_var, state="readonly", width=22,
+            values=[v[0] for v in pico_flash.VARIANTS],
+        )
+        self.pico_variant_box.pack(side="left", padx=(6, 6))
+        self.pico_variant_box.bind("<<ComboboxSelected>>", lambda _e: self._update_pico_ui())
+        self.pico_flash_btn = ttk.Button(
+            footer_top, text="FLASH PICO", command=self.on_pico_flash_click, state="disabled")
+        self.pico_flash_btn.pack(side="left")
+
         self.pico_var = tk.StringVar(value="pico: not in BOOTSEL")
-        tk.Label(footer_top, textvariable=self.pico_var, fg=MUTED, bg="white",
-                 font=("Helvetica", 8, "bold"), wraplength=380, justify="left").pack(
-            side="left", padx=10)
+        tk.Label(card, textvariable=self.pico_var, fg=MUTED, bg="white",
+                 font=("Helvetica", 8, "bold"), wraplength=560, justify="left").pack(
+            anchor="w", padx=16, pady=(0, 2))
 
         footer_bottom = tk.Frame(card, bg="white")
         footer_bottom.pack(fill="x", padx=16, pady=(2, 10))
@@ -583,16 +516,121 @@ class MainWindow(tk.Tk):
             messagebox.showerror("Flash failed", "See the flash log for details.")
         self.flash_btn.configure(state="disabled", text="WAITING FOR BOARD", bg="#C8C8C8")
 
+    # -- Pico (BOOTSEL) ----------------------------------------------------
+    def _init_pico_files(self):
+        def work():
+            try:
+                pico_flash.ensure_pico_files(
+                    self.pico_dir, log=lambda s: self.after(0, self.append_log, s))
+            except Exception as exc:  # noqa: BLE001
+                self.after(0, self.append_log,
+                           "Could not fetch Pico UF2 files automatically: " + str(exc) +
+                           " (you can also build them yourself — see README-MAC.md).")
+            self.after(0, self._update_pico_ui)
+
+        run_async(work)
+
+    def _pico_variant_path(self, idx):
+        return os.path.join(self.pico_dir, pico_flash.VARIANTS[idx][1])
+
     def _watch_pico(self):
+        self._update_pico_ui()
+        self.after(800, self._watch_pico)
+
+    def _update_pico_ui(self):
         drive = pico_flash.find_bootsel_drive()
-        if drive:
-            self.pico_var.set("pico: BOOTSEL " + drive)
+        self.pico_drive = drive
+        if self.pico_flashing:
+            pass  # status text is owned by the flash flow while it's running
+        elif drive:
+            info = pico_flash.read_info(drive)
+            idx = pico_flash.guess_variant_index(info)
+            if idx is not None:
+                self.pico_variant_box.current(idx)
+            first_line = info.splitlines()[0].strip() if info else ""
+            self.pico_var.set("pico: BOOTSEL " + drive + (" (" + first_line + ")" if first_line else ""))
         else:
             self.pico_var.set("pico: not in BOOTSEL")
-        self.after(1500, self._watch_pico)
 
-    def open_pico(self):
-        PicoWindow(self)
+        idx = self.pico_variant_box.current()
+        if idx < 0:
+            idx = 0
+        file_ready = os.path.isfile(self._pico_variant_path(idx))
+        can_flash = bool(drive) and file_ready and not self.pico_flashing
+        self.pico_flash_btn.configure(state=("normal" if can_flash else "disabled"))
+
+    def on_pico_flash_click(self):
+        if self.pico_flashing:
+            return
+        # Re-check right now rather than trusting the last poll: the drive
+        # may have been yanked in the gap between polls, and clicking FLASH
+        # against a gone/stale mount should fail closed, not try to copy to
+        # a dead path.
+        drive = pico_flash.find_bootsel_drive()
+        self.pico_drive = drive
+        if not drive:
+            self._update_pico_ui()
+            messagebox.showerror(
+                "No Pico found",
+                "No BOOTSEL drive is connected anymore. Hold BOOTSEL and plug "
+                "the Pico back in, then try again.")
+            return
+        idx = self.pico_variant_box.current()
+        if idx < 0:
+            idx = 0
+        variant_name = pico_flash.VARIANTS[idx][0]
+        if not messagebox.askyesno(
+            "Flash " + variant_name,
+            "Write {} to the Pico at {}?\n\n"
+            "This board plugs into the Nintendo Switch and acts as a USB "
+            "keyboard/controller once flashed — as soon as it reboots into the "
+            "new firmware it starts sending input on its own, with no prompt.\n\n"
+            "When flashing finishes, unplug it from this Mac right away. "
+            "If you leave it connected here, it will type into whatever window "
+            "has focus on this computer. Only plug it into the Switch's USB "
+            "port afterward.\n\nContinue?".format(variant_name, drive),
+            default="no",
+        ):
+            return
+
+        self.pico_flashing = True
+        self.pico_flash_btn.configure(state="disabled", text="FLASHING...")
+        self.pico_var.set("pico: flashing " + variant_name + "...")
+
+        def work():
+            try:
+                # The confirm dialog above blocks while open; the board could
+                # have been unplugged while the user was reading it, so check
+                # once more right before writing instead of trusting `drive`.
+                if pico_flash.find_bootsel_drive() != drive:
+                    raise RuntimeError(
+                        "The Pico was disconnected before flashing started. "
+                        "Hold BOOTSEL and plug it back in, then try again.")
+                target = pico_flash.flash(self.pico_dir, idx, mount_point=drive)
+                self.after(0, self._pico_flash_done, True, os.path.basename(target))
+            except Exception as exc:  # noqa: BLE001
+                self.after(0, self._pico_flash_done, False, str(exc))
+
+        run_async(work)
+
+    def _pico_flash_done(self, ok, detail):
+        self.pico_flashing = False
+        self.pico_flash_btn.configure(text="FLASH PICO")
+        if ok:
+            self.pico_var.set("pico: flashed " + detail + " — do not leave it plugged into this Mac")
+            messagebox.showwarning(
+                "Unplug the Pico now",
+                "Flashed " + detail + ".\n\n"
+                "The Pico now runs as a USB keyboard/controller and will start "
+                "sending input automatically as soon as it finishes rebooting — "
+                "it will type into whatever window has focus on this Mac if you "
+                "leave it connected.\n\n"
+                "Unplug it now and connect it only to the Nintendo Switch's USB "
+                "port.")
+        else:
+            self.pico_var.set("pico: flash failed")
+            messagebox.showerror("Pico flash failed", detail)
+        self._update_pico_ui()
 
     def open_sd_cards(self):
         SdCardWindow(self, seed=False)

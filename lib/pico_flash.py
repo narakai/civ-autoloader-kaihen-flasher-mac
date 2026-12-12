@@ -28,6 +28,14 @@ def find_bootsel_drive():
         info_path = os.path.join(mount_point, "INFO_UF2.TXT")
         label = name.upper()
         if "RPI-RP2" in label or "RP2350" in label or os.path.isfile(info_path):
+            # /Volumes can keep a stale entry for a beat after the drive is
+            # physically unplugged without ejecting first; confirm it's
+            # actually still reachable before trusting the name match, so a
+            # yanked Pico doesn't leave the GUI thinking it's still there.
+            try:
+                os.listdir(mount_point)
+            except OSError:
+                continue
             return mount_point
     return None
 
