@@ -1,6 +1,47 @@
 # Civ-Autoloader + kaiHEN Flasher — macOS
 
-**[简体中文](#简体中文) · [繁體中文](#繁體中文) · [English](#english) · [한국어](#한국어)**
+**[English](#english) · [简体中文](#简体中文) · [繁體中文](#繁體中文) · [한국어](#한국어) · [日本語](#日本語)**
+
+---
+
+## English
+
+An unofficial macOS GUI (Python + Tkinter) for the ESP32-S3 install path of
+[SeanHeuc/Civ-Autoloader](https://github.com/SeanHeuc/Civ-Autoloader):
+auto-detect and flash the latest official Civ-Autoloader ESP32-S3 release
+(using your own `prod.keys`), write kaiHEN (SeanHeuc fork) and, optionally,
+nx2-flow onto an SD card, and an in-app "INSTRUCTIONS" window with the full
+install/boot walkthrough so you don't have to remember it.
+
+**This app is a flashing/setup tool only. It does not contain, and does not
+distribute, any Civ-Autoloader firmware, kaiHEN/nx2-flow SD files, or your
+`prod.keys`** — firmware and SD files are downloaded on the spot from each
+upstream project's own GitHub release the first time you use the matching
+button; `prod.keys` must be your own, dumped from your own Switch 1 — this
+app never fetches one for you.
+
+- **Download the prebuilt app**: grab the latest `SWITCH2-Mac-Flasher.dmg`
+  from this repo's [Releases](../../releases). It isn't signed with a paid
+  Apple Developer ID, so Gatekeeper blocks it the first time — see the
+  usage guide below for exactly how to approve it.
+- **Full step-by-step usage guide** (Gatekeeper approval, flashing, SD
+  card setup): [USAGE-EN.md](USAGE-EN.md).
+- **Run from source**: also in [USAGE-EN.md](USAGE-EN.md); porting/dev
+  details are in [README-MAC.md](README-MAC.md).
+- Every push is rebuilt automatically by GitHub Actions — see
+  [.github/workflows/build-dmg.yml](.github/workflows/build-dmg.yml).
+- This is only a macOS GUI wrapper around
+  [Civ-Autoloader](https://github.com/SeanHeuc/Civ-Autoloader),
+  [kaiHEN](https://github.com/SeanHeuc/kaihen) and
+  [nx2-flow](https://github.com/Olmectron/nx2-flow) — for how the install
+  chain actually works, its requirements and its risks, see those
+  projects' own docs.
+
+This is an unofficial, third-party tool, not affiliated with Nintendo. Use
+only on hardware you own, at your own risk, and read upstream
+Civ-Autoloader's
+[`BRICK_RISKS.md`](https://github.com/SeanHeuc/Civ-Autoloader/blob/main/BRICK_RISKS.md)
+first.
 
 ---
 
@@ -72,47 +113,6 @@ kaiHEN/nx2-flow 的 SD 卡檔案,更不會幫你下載 prod.keys——韌體和 
 
 ---
 
-## English
-
-An unofficial macOS GUI (Python + Tkinter) for the ESP32-S3 install path of
-[SeanHeuc/Civ-Autoloader](https://github.com/SeanHeuc/Civ-Autoloader):
-auto-detect and flash the latest official Civ-Autoloader ESP32-S3 release
-(using your own `prod.keys`), write kaiHEN (SeanHeuc fork) and, optionally,
-nx2-flow onto an SD card, and an in-app "INSTRUCTIONS" window with the full
-install/boot walkthrough so you don't have to remember it.
-
-**This app is a flashing/setup tool only. It does not contain, and does not
-distribute, any Civ-Autoloader firmware, kaiHEN/nx2-flow SD files, or your
-`prod.keys`** — firmware and SD files are downloaded on the spot from each
-upstream project's own GitHub release the first time you use the matching
-button; `prod.keys` must be your own, dumped from your own Switch 1 — this
-app never fetches one for you.
-
-- **Download the prebuilt app**: grab the latest `SWITCH2-Mac-Flasher.dmg`
-  from this repo's [Releases](../../releases). It isn't signed with a paid
-  Apple Developer ID, so Gatekeeper blocks it the first time — see the
-  usage guide below for exactly how to approve it.
-- **Full step-by-step usage guide** (Gatekeeper approval, flashing, SD
-  card setup): [USAGE-EN.md](USAGE-EN.md).
-- **Run from source**: also in [USAGE-EN.md](USAGE-EN.md); porting/dev
-  details are in [README-MAC.md](README-MAC.md).
-- Every push is rebuilt automatically by GitHub Actions — see
-  [.github/workflows/build-dmg.yml](.github/workflows/build-dmg.yml).
-- This is only a macOS GUI wrapper around
-  [Civ-Autoloader](https://github.com/SeanHeuc/Civ-Autoloader),
-  [kaiHEN](https://github.com/SeanHeuc/kaihen) and
-  [nx2-flow](https://github.com/Olmectron/nx2-flow) — for how the install
-  chain actually works, its requirements and its risks, see those
-  projects' own docs.
-
-This is an unofficial, third-party tool, not affiliated with Nintendo. Use
-only on hardware you own, at your own risk, and read upstream
-Civ-Autoloader's
-[`BRICK_RISKS.md`](https://github.com/SeanHeuc/Civ-Autoloader/blob/main/BRICK_RISKS.md)
-first.
-
----
-
 ## 한국어
 
 [SeanHeuc/Civ-Autoloader](https://github.com/SeanHeuc/Civ-Autoloader)의
@@ -148,3 +148,47 @@ kaiHEN/nx2-flow SD 파일, `prod.keys`를 포함하거나 배포하지 않습니
 기기에서만, 본인 책임하에 사용하고, 먼저 상위 Civ-Autoloader의
 [`BRICK_RISKS.md`](https://github.com/SeanHeuc/Civ-Autoloader/blob/main/BRICK_RISKS.md)를
 읽으세요.
+
+---
+
+## 日本語
+
+[SeanHeuc/Civ-Autoloader](https://github.com/SeanHeuc/Civ-Autoloader) の
+ESP32-S3 インストール経路向けの非公式 macOS GUI(Python + Tkinter)です。
+最新の公式 Civ-Autoloader ESP32-S3 リリースを自動検出してフラッシュし
+(自分自身の `prod.keys` を使用)、kaiHEN(SeanHeuc フォーク)と、任意で
+nx2-flow を SD カードに書き込み、アプリ内蔵の「INSTRUCTIONS」ウィンドウ
+でインストール/起動手順を最後まで確認できます。
+
+**このアプリはフラッシュ/セットアップツールにすぎません。Civ-Autoloader
+のファームウェア、kaiHEN/nx2-flow の SD カードファイル、あなたの
+`prod.keys` のいずれも含まれておらず、配布もしていません。** ファーム
+ウェアと SD ファイルは、該当ボタンを押した瞬間にそれぞれの上流プロジェ
+クト自身の GitHub リリースからその場でダウンロードされます。
+`prod.keys` は必ず自分自身の Switch 1 からダンプした本人所有のものを
+使ってください——このアプリが代わりに取得することは絶対にありません。
+
+- **ビルド済みアプリをダウンロード**: この本リポジトリの
+  [Releases](../../releases) から最新の `SWITCH2-Mac-Flasher.dmg` を
+  入手してください。有料の Apple Developer ID で署名されていないため、
+  初回起動時に Gatekeeper にブロックされます——許可する方法は下記の
+  使用説明書を参照してください。
+- **使用方法の全手順**(Gatekeeper の許可、フラッシュ、SD カードの
+  セットアップを含む):現時点では日本語版の個別ガイドはまだなく、
+  [USAGE-EN.md](USAGE-EN.md)(英語)を参照してください。
+- **ソースから実行**: 同じく [USAGE-EN.md](USAGE-EN.md) に記載。移植/
+  開発の詳細は [README-MAC.md](README-MAC.md)(英語)にあります。
+- すべての push で GitHub Actions が自動的に再ビルドします——
+  [.github/workflows/build-dmg.yml](.github/workflows/build-dmg.yml) 参照。
+- これは [Civ-Autoloader](https://github.com/SeanHeuc/Civ-Autoloader)、
+  [kaiHEN](https://github.com/SeanHeuc/kaihen)、
+  [nx2-flow](https://github.com/Olmectron/nx2-flow) のための macOS GUI
+  ラッパーにすぎません。インストールチェーンの実際の仕組み、必要条件、
+  リスクについては、それぞれの上流プロジェクト自身のドキュメントを
+  参照してください。
+
+これは非公式のサードパーティ製ツールであり、Nintendo とは一切関係あり
+ません。自分が所有する機器でのみ、自己責任で使用し、始める前に上流
+Civ-Autoloader の
+[`BRICK_RISKS.md`](https://github.com/SeanHeuc/Civ-Autoloader/blob/main/BRICK_RISKS.md)
+を読んでください。
