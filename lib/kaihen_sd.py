@@ -1,8 +1,7 @@
 """SD card contents for Civ-Autoloader: kaiHEN (SeanHeuc fork) + nx2-flow.
 
-Downloads the upstream releases this user's working setup actually uses
-(not the old s8n/CivSwitchFS-kaiHEN pinned manifest) and copies their
-sdcard/ folders onto the card root, hash-verifying every copied file.
+Downloads each project's own latest GitHub release and copies its
+sdcard/ folder onto the card root, hash-verifying every copied file.
 """
 
 import hashlib

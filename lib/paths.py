@@ -1,8 +1,9 @@
 """Filesystem locations for the macOS flasher.
 
-Mirrors flasher-app/app.cs's Flasher.AppDirectory() / resource layout, but for
-macOS: no embedded .NET resources, so firmware/sd/pico assets live in plain
-folders next to this script instead of being extracted from EXE resources.
+Everything this app needs at runtime (the Civ-Autoloader ESP32 package,
+the kaiHEN/nx2-flow SD files) is downloaded from each project's own
+GitHub releases into app_data_dir() on first use — nothing ships inside
+this repo or the built .app.
 """
 
 import os
@@ -29,14 +30,11 @@ def bundle_dir():
 
 
 def root_dir():
-    """Where resources/, sd/ and pico/ are looked for.
+    """Where this project lives, used as a fallback app-data location.
 
-    Running as a plain script: the flasher-app-mac/ directory (one level
-    above lib/), same as always. Running as a frozen .app: a writable
-    per-user folder instead, since the .app bundle itself is read-only
-    (and may be code-signed, which forbids writing inside it) — the user
-    builds/downloads resources/sd/pico into this folder next to the app,
-    same three folders, just not inside the bundle.
+    Running as a plain script: the project directory (one level above
+    lib/). Running as a frozen .app, app_data_dir() below is preferred
+    instead, since the .app bundle itself is read-only.
     """
     if is_frozen():
         return os.path.expanduser(os.path.join("~/Library/Application Support", APP_FOLDER_NAME + "-mac"))
@@ -88,26 +86,3 @@ def bundled_esptool_path():
         return None
     candidate = os.path.join(bundle_dir(), "esptool-bin", "esptool")
     return candidate if os.path.isfile(candidate) else None
-
-
-def resource_dir():
-    """Where built firmware/esptool/source assets are looked for.
-
-    Populate this folder using the same BUILD.md steps used for Windows
-    (arduino-cli compile + tools/gzip_new.py); see README-MAC.md.
-    """
-    env = os.environ.get("SWITCH2_RESOURCE_DIR")
-    if env:
-        return env
-    return os.path.join(root_dir(), "resources")
-
-
-def sd_source_dir(seed=False):
-    env = os.environ.get("SWITCH2_SD_SOURCE")
-    if env:
-        return env
-    return os.path.join(root_dir(), "sd-seedsow" if seed else "sd")
-
-
-def pico_dir():
-    return os.path.join(root_dir(), "pico")

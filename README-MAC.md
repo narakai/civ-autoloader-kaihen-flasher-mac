@@ -1,30 +1,15 @@
-# CivSwitchFS-kaiHEN Safe Edition Flasher — macOS
+# Civ-Autoloader + kaiHEN Flasher — macOS, developer notes
 
 Step-by-step usage guide (incl. the Gatekeeper walkthrough for the
 unsigned app) in [简体中文](操作说明.md) · [繁體中文](操作說明-繁體.md) ·
-[English](USAGE-EN.md) · [한국어](USAGE-KO.md). This file covers the port
-itself — what maps to what, and what's verified.
+[English](USAGE-EN.md) · [한국어](USAGE-KO.md). This file covers the app
+itself — architecture and module layout.
 
-A macOS GUI with the same feature set as the Windows `flasher-app/` tool:
-flash an ESP32 / ESP32-S2 / ESP32-S3 with the CivSwitchFS-kaiHEN firmware,
-inject the kaiHEN files onto an SD card with hash verification, and flash a
-Pico over BOOTSEL. Python 3 + Tkinter instead of WinForms, so it builds and
-runs with tools already on macOS.
-
-This does not replace `flasher-app/`, which stays as the Windows build.
-
-## Why Python + Tkinter, not a .NET port
-
-The Windows app's only two truly OS-specific pieces were WinForms (not
-supported on macOS by modern .NET) and WMI (`System.Management`, used only
-to score COM ports by USB-bridge chip). Everything else — `esptool`,
-`DriveInfo`-style drive enumeration, `SerialPort`, plain file copies with a
-SHA-256 manifest — has a direct, well-supported macOS equivalent, and
-Python's standard library plus three small pip packages (`pyserial`,
-`esptool`, `certifi` — the last only to work around some Python installs'
-missing CA bundle for HTTPS) cover all of it without needing the .NET SDK
-installed. See
-`lib/` for the mapping, documented at the top of each module.
+A macOS/Tkinter GUI for [SeanHeuc/Civ-Autoloader](https://github.com/SeanHeuc/Civ-Autoloader)'s
+ESP32-S3 install path: flash the project's own latest release onto an
+ESP32-S3 using your own `prod.keys`, then format/populate an SD card with
+kaiHEN and, optionally, nx2-flow. Python 3 + Tkinter so it runs with tools
+already on macOS; no Xcode project, no bundled Nintendo material.
 
 ## Setup
 
@@ -32,9 +17,9 @@ installed. See
 ./setup.sh
 ```
 
-This creates `venv/` and installs `pyserial` + `esptool` + `certifi`. If `tkinter` is
-missing (Homebrew's python.org builds don't ship it), the script installs
-the matching `python-tk@<version>` formula for you.
+This creates `venv/` and installs `pyserial` + `esptool` + `certifi`. If
+`tkinter` is missing (Homebrew's python.org builds don't ship it), the
+script installs the matching `python-tk@<version>` formula for you.
 
 Run it:
 
@@ -55,13 +40,13 @@ steps, or just run `xattr -cr SWITCH2-Mac-Flasher.app` once instead.
 
 The `.dmg` contains only this project's own code plus `pyserial`, `esptool`
 and `certifi` (all generic MIT/BSD/MPL tools for any ESP32/serial device or
-HTTPS client, not anything console/game-specific). It does
-**not** contain any CivSwitchFS-kaiHEN firmware, kaiHEN SD files, or Pico
-UF2s — this is a flashing/injection tool, not a copy of the exploit chain's
-own payloads. The running app does fetch all three automatically on first
-use, at runtime, straight from the Windows build's own public release (see
-the table below) — nothing is bundled into this dmg, same distinction
-`lib/sd_installer.py`'s SD download already drew before this.
+HTTPS client, not anything console/game-specific). It does **not** contain
+any Civ-Autoloader firmware, kaiHEN/nx2-flow SD files, or anyone's
+`prod.keys` — this is a flashing/setup tool, not a copy of those projects'
+own payloads. The running app fetches the firmware and SD files
+automatically on demand, straight from each project's public GitHub
+release (see the table below); `prod.keys` is always a local file the user
+picks with "Browse...".
 
 To build it yourself instead of waiting for CI:
 
@@ -73,86 +58,77 @@ Output: `dist/SWITCH2-Mac-Flasher.app` and `dist/SWITCH2-Mac-Flasher.dmg`.
 
 ### Why unsigned
 
-There's no Apple Developer ID Application certificate behind this build
-(see the project discussion — signing this with a real developer identity
-would tie a personal Apple account to a console-exploit tool, which isn't
-worth the risk). The build is ad-hoc signed only (`codesign --sign -`),
-which Apple Silicon requires just to run a binary at all; it carries no
-identity and does nothing to satisfy Gatekeeper, hence the right-click/
-`xattr` step above.
+There's no Apple Developer ID Application certificate behind this build —
+signing a console-homebrew-adjacent tool with a real developer identity
+isn't worth tying a personal Apple account to. The build is ad-hoc signed
+only (`codesign --sign -`), which Apple Silicon requires just to run a
+binary at all; it carries no identity and does nothing to satisfy
+Gatekeeper, hence the right-click/`xattr` step above.
 
-## What it needs next to the script (not in git, same as Windows)
+## What the app downloads on first use (not in git)
 
-| Folder | Contents | Where it comes from |
+Nothing ships in this repo or in the built `.dmg` beyond this project's own
+code. Everything below is fetched into a writable per-user folder the
+first time the matching button is used, and cached there afterward.
+
+| What | From | Where it's cached |
 |---|---|---|
-| `resources/` | `firmware-s3.bin.gz`, `firmware-s2.bin.gz`, `firmware-esp32.bin.gz` | **Automatic.** The app pulls these straight out of the Windows build's own published `.exe` (its release zip, read with a few HTTP range requests — see `lib/release_fetch.py`, `lib/firmware_installer.py`) the first time it starts without them. No `arduino-cli`, no manual placement. Building them yourself with `arduino-cli` per [CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition)'s `BUILD.md` step 2 + `tools/gzip_new.py` still works as a fallback/override. |
-| `sd/` | `manifest.txt` + the kaiHEN SD tree | **Automatic.** Opening **SD CIV7 FILES** fetches/extracts it on first use if missing (`lib/sd_installer.py`, same manifest-driven downloader the Windows app's `SdInstaller.EnsureSource` uses). |
-| `pico/` | `civ7-pico1.uf2`, `civ7-pico1-jis.uf2`, `civ7-pico2.uf2`, `civ7-pico2-jis.uf2` | **Automatic.** Opening **FLASH PICO (BOOTSEL)** fetches any missing ones from the same Windows release zip (`lib/pico_flash.py`'s `ensure_pico_files`) — these are already plain files in that zip, no extraction needed. |
+| Civ-Autoloader's ESP32-S3 release zip (ships its own `flash_prebuilt.py`) | [SeanHeuc/Civ-Autoloader releases](https://github.com/SeanHeuc/Civ-Autoloader/releases) | `civ-autoloader-esp32/` (`lib/civauto_flash.py`) |
+| kaiHEN's `sdcard/` tree | [SeanHeuc/kaihen releases](https://github.com/SeanHeuc/kaihen/releases) | `kaihen-fork/` (`lib/kaihen_sd.py`) |
+| nx2-flow + its matching kaiHEN-fork patch | [Olmectron/nx2-flow releases](https://github.com/Olmectron/nx2-flow/releases) | `nx2-flow/` (`lib/kaihen_sd.py`) |
 
-None of these three folders ship in this repo or in the built `.dmg` — same
-split as the Windows build: this project is the flashing/injection tool,
-not a copy of the upstream exploit chain's own files; everything above is
-fetched at runtime from that project's own public release, not bundled.
-All three fetches are one-time (cached next to the script, or in
-`~/Library/Application Support/SWITCH2Flasher-mac/` for the built `.app`)
-and non-fatal if they fail — e.g. offline — the app still starts, still
-detects boards/serial ports, and reports what it's still missing.
+Running as a plain script, the cache lives next to `switch2_flasher_mac.py`
+as `SWITCH2Flasher-data/` (or the user's home/temp dir as a fallback).
+Running the built `.app`, it lives in
+`~/Library/Application Support/SWITCH2Flasher/` instead (the bundle itself
+is read-only) — `lib/paths.py` picks whichever applies. All three fetches
+are re-checked against the upstream release tag and non-fatal if they
+fail (e.g. offline): the app still starts, still detects boards/serial
+ports, and reports what it's still missing.
 
-Running as a plain script, these three folders go next to
-`switch2_flasher_mac.py` as always. Running the built `.app`, they go in
-`~/Library/Application Support/SWITCH2Flasher-mac/` instead (the bundle
-itself is read-only) — `lib/paths.py` picks whichever applies.
+`prod.keys` is never one of these — it only ever comes from a local file
+the user picks themselves (`on_browse_keys` in `switch2_flasher_mac.py`),
+and is never uploaded or cached anywhere by this app.
 
-## Feature parity with `flasher-app/app.cs`
+## Module layout (`lib/`)
 
-- **Board detection** (`lib/esp32_flash.py`): scans serial ports with
-  `pyserial`, scores USB-bridge chips the same way the Windows WMI query
-  did (CH343 > native USB-CDC > CP210x > CH340 > FTDI), probes each with
-  `esptool ... chip-id`, and picks the firmware image by the detected chip.
-- **Flashing**: runs the real `esptool` CLI (same tool the Windows build
-  freezes into `esptool.exe`) with the same `write-flash` arguments, parses
-  the same progress/log lines.
-- **SD card files** (`lib/mac_disks.py`, `lib/sd_installer.py`): lists
-  mounted volumes via `diskutil info -plist` (macOS's equivalent of
-  `DriveInfo`), excludes the internal boot disk, shows free space against
-  the manifest's needed bytes, and only writes after a confirmation dialog
-  naming the exact volume — same manifest hash-before-and-after guarantee.
-- **Pico (BOOTSEL)** (`lib/pico_flash.py`): looks for a mounted volume named
-  `RPI-RP2`/`RP2350` or carrying `INFO_UF2.TXT`, same as the Windows
-  `DriveInfo` scan, and copies the matching `.uf2`.
-- **Update check**: a read-only "CHECK FOR UPDATES" button compares the
-  pinned upstream commit against the GitHub API, same as the Windows app's
-  startup check. It does **not** reimplement the Windows app's automatic
-  rebuild pipeline (`UPDATE FROM S8N`'s node/npm/esbuild + arduino-cli
-  build): that pipeline is already OS-agnostic as written, so on macOS run
-  it the same way BUILD.md describes — `node`, `python3`, `arduino-cli` all
-  work unchanged — or invoke `update_firmware.ps1` directly with
-  PowerShell 7 (`brew install --cask powershell`), which is cross-platform.
-  Automating that handoff from this GUI is a reasonable follow-up, not done
-  here.
+- **`esp32_flash.py`** — board detection only: scores USB serial ports by
+  bridge chip (CH343 > native USB-CDC > CP210x > CH340 > FTDI, same idea
+  as the old Windows WMI query) via `pyserial`, then probes each with
+  `esptool ... chip-id` to find a connected ESP32-S3.
+- **`civauto_flash.py`** — downloads Civ-Autoloader's latest ESP32-S3
+  release package and runs its own `flash_prebuilt.py` (built on esptool)
+  with `--keys <prod.keys> --port <port>`, streaming its progress/log
+  lines into the GUI. The key-blob format is that upstream project's own
+  detail, so this calls its script rather than re-deriving it.
+- **`kaihen_sd.py`** — downloads kaiHEN's and nx2-flow's latest releases
+  and copies their `sdcard/` folders onto the SD card root, verifying
+  every copied file's SHA-256 against the source.
+- **`mac_disks.py`** — lists mounted volumes via `diskutil info -plist`
+  (macOS's equivalent of .NET's `DriveInfo`), excludes the internal boot
+  disk, and can reformat a whole disk as FAT32 or exFAT (`diskutil
+  eraseDisk`) after a confirmation naming the exact volume.
+- **`net.py`** — a `urllib` wrapper that always verifies HTTPS against
+  `certifi`'s CA bundle, working around some Python installs (notably
+  python.org framework builds, and PyInstaller-frozen apps built from
+  them) having a broken default SSL context.
+- **`paths.py`** — where the app's writable cache lives, and the path to
+  the `esptool` binary PyInstaller bundles into the frozen `.app`.
 
-## Verified on this Mac
+## Verified on real hardware
 
-- The GUI launches and stays running (no exceptions) with Tkinter installed
-  via `python-tk`.
-- Serial port scan runs and correctly filters out non-USB ports (Bluetooth
-  SPP devices, the debug console) using `pyserial`'s port descriptions.
-- The SD-card volume picker runs via `diskutil info -plist` and correctly
-  excludes the internal boot volume.
-- Pico BOOTSEL detection runs cleanly with no device attached.
-
-No ESP32, SD card or Pico was physically plugged in during this port, so the
-actual flashing/copy code paths are implemented to the same manifest/hash
-logic as the Windows app but have not been exercised against real hardware
-here — test with real hardware before relying on it.
+Flashing an ESP32-S3 with the latest Civ-Autoloader release, formatting an
+SD card, and installing kaiHEN + nx2-flow onto it have all been run
+end-to-end on this Mac against real hardware — see the commit history for
+the fixes that came out of that (flash-button visibility, footer layout,
+TLS verification, Pico removal once it turned out unsupported here).
 
 ## CLI smoke test (no GUI)
 
 ```bash
 ./venv/bin/python3 - <<'EOF'
-from lib import esp32_flash, mac_disks, pico_flash
+from lib import esp32_flash, mac_disks
 print("ports:", esp32_flash.candidate_ports())
 print("volumes:", mac_disks.list_candidate_volumes())
-print("pico:", pico_flash.find_bootsel_drive())
 EOF
 ```

@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Civ-Autoloader + kaiHEN Flasher — macOS GUI.
 
-Rebuilt around SeanHeuc/Civ-Autoloader (the tool chain actually verified
-working on real hardware), replacing the earlier CivSwitchFS-kaiHEN-Safe-Edition
-flow this app was originally built around. Feature set:
+An unofficial macOS GUI for SeanHeuc/Civ-Autoloader's ESP32-S3 install
+path. Feature set:
   - auto-detect an ESP32-S3 on a USB serial port and flash the latest
     Civ-Autoloader release (using your own prod.keys, never downloaded)
   - SD card picker: format FAT32/exFAT + install kaiHEN (SeanHeuc fork)

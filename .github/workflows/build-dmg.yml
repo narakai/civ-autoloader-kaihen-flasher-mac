@@ -2,18 +2,14 @@ name: build dmg
 
 # Builds SWITCH2-Mac-Flasher.dmg on every push. The .dmg contains only this
 # repo's own Python/Tkinter code plus pyserial, esptool and certifi
-# (generic, MIT/BSD/MPL-licensed tools, not anything console/game-specific). It does
-# NOT contain, and this workflow does not fetch or bundle, any
-# CivSwitchFS-kaiHEN firmware image, any kaiHEN SD card file, or any Pico
-# UF2 — those are a separate upstream project's files. The running app
-# fetches them itself at runtime, straight from that project's own public
-# release (lib/firmware_installer.py, lib/pico_flash.py, lib/sd_installer.py),
-# the first time the user needs them — nothing is ever embedded in this
-# repo or in the dmg this workflow produces. This repo ships the flashing/
-# injection tool only, the same split the upstream
-# CivSwitchFS-kaiHEN-Safe-Edition Windows build keeps between its own app.cs
-# and the third-party sources it vendors separately (see that repo's
-# vendor/ and bootstrap_sources.ps1).
+# (generic, MIT/BSD/MPL-licensed tools, not anything console/game-specific).
+# It does NOT contain, and this workflow does not fetch or bundle, any
+# Civ-Autoloader firmware, kaiHEN/nx2-flow SD file, or prod.keys — those
+# are fetched by the running app itself at first use, straight from each
+# upstream project's own public GitHub release (lib/civauto_flash.py,
+# lib/kaihen_sd.py), or in the case of prod.keys, picked by the user from
+# their own disk. Nothing third-party is ever embedded in this repo or in
+# the dmg this workflow produces.
 
 on:
   push:
@@ -60,7 +56,7 @@ jobs:
           SHORT_SHA=$(git rev-parse --short HEAD)
           gh release view latest >/dev/null 2>&1 || gh release create latest \
             --title "Latest build" \
-            --notes "Unsigned, ad-hoc-signed .app (no Developer ID): first launch needs right-click > Open, or \`xattr -cr\` on the .app after unzipping the dmg. This is a flashing/SD-injection tool only — it ships no CivSwitchFS-kaiHEN firmware, no kaiHEN SD files and no Pico UF2s; see README-MAC.md for where those come from." \
+            --notes "Unsigned, ad-hoc-signed .app (no Developer ID): first launch needs right-click > Open, or \`xattr -cr\` on the .app after unzipping the dmg. This is a flashing/SD-setup tool only — it ships no Civ-Autoloader firmware, no kaiHEN/nx2-flow SD files and no prod.keys; see README-MAC.md for where those come from." \
             --latest=true
-          gh release edit latest --prerelease=false --latest=true --notes "Auto-built from commit ${SHORT_SHA}. Unsigned, ad-hoc-signed .app (no Developer ID): first launch needs right-click > Open, or \`xattr -cr\` on the .app after unzipping the dmg. This is a flashing/SD-injection tool only — it ships no CivSwitchFS-kaiHEN firmware, no kaiHEN SD files and no Pico UF2s; see README-MAC.md for where those come from."
+          gh release edit latest --prerelease=false --latest=true --notes "Auto-built from commit ${SHORT_SHA}. Unsigned, ad-hoc-signed .app (no Developer ID): first launch needs right-click > Open, or \`xattr -cr\` on the .app after unzipping the dmg. This is a flashing/SD-setup tool only — it ships no Civ-Autoloader firmware, no kaiHEN/nx2-flow SD files and no prod.keys; see README-MAC.md for where those come from."
           gh release upload latest dist/SWITCH2-Mac-Flasher.dmg --clobber

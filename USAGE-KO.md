@@ -1,206 +1,121 @@
-# CivSwitchFS-kaiHEN Safe Edition Flasher — macOS 사용 설명서
+# Civ-Autoloader + kaiHEN Flasher — macOS 사용 설명서
 
-**[简体中文](操作说明.md) · [繁體中文](操作說明-繁體.md) · [English](USAGE-EN.md) · [한국어](USAGE-KO.md)**
-
-Windows용 `flasher-app/`를 macOS로 포팅한 버전으로, 기능은 동일합니다: ESP32
-플래싱, SD 카드에 kaiHEN 파일 주입, Pico 플래싱. 개발/포팅 세부 사항은
-[README-MAC.md](README-MAC.md)에 있으며, 이 문서는 "사용법"만 다룹니다.
+이 문서는 macOS 앱 자체에 대한 설명입니다: 다운로드/빌드 방법, Gatekeeper
+통과 방법, ESP32-S3 플래싱, SD 카드 준비. 플래싱이 끝난 뒤 Switch 2에서
+실제로 어떻게 진행하는지(설치/부팅 절차)는 이 문서에 따로 옮겨 적지 않고,
+앱 안의 **INSTRUCTIONS** 창(영어/中文) 한 곳에서만 관리합니다 — 그래야
+여러 문서가 서로 어긋나지 않습니다.
 
 ## 준비물
 
-- Mac(Apple Silicon이든 Intel이든 상관없음)
-- ESP32 보드 하나: ESP32-S3, ESP32-S2(LOLIN S2 Mini), ESP32-WROOM 중 하나,
-  용량은 무관
-- 선택 사항: Raspberry Pi Pico 또는 Pico 2
-- microSD 카드 한 장
-- USB 케이블(충전 전용이 아닌 데이터 전송이 되는 케이블)
+- macOS를 실행하는 Mac(Apple Silicon 또는 Intel 모두 가능).
+- ESP32-S3 보드(16MB flash / 8MB PSRAM).
+- 본인 소유의 `prod.keys` — 본인이 이미 해킹한 Switch 1에서 직접 덤프한
+  것. 이 앱은 절대 대신 받아오거나 생성하지 않습니다.
+- microSD 또는 microSD Express 카드.
+- 펌웨어 **23.0.1**인 Switch 2와 물리 카트리지 **Civilization VII**
+  버전 **1.0.0**. 시작하기 전에 상위 Civ-Autoloader의
+  [`BRICK_RISKS.md`](https://github.com/SeanHeuc/Civ-Autoloader/blob/main/BRICK_RISKS.md)를
+  먼저 읽으세요.
 
 ## 0단계 — 환경 설치, 또는 빌드된 앱 바로 다운로드
 
-**환경을 따로 설치하고 싶지 않다면**, GitHub Actions가 커밋할 때마다
-`SWITCH2-Mac-Flasher.dmg`를 다시 빌드해서 이 저장소의
-[latest release](../../releases/tag/latest)에 올려둡니다. 다운로드해서
-더블클릭으로 마운트한 뒤, 앱을 **응용 프로그램** 폴더로 드래그하면 됩니다.
+**가장 쉬운 방법: 빌드된 앱 다운로드.** 이 저장소의
+[Releases](../../releases)에서 `SWITCH2-Mac-Flasher.dmg`를 받고, dmg를 열어
+앱을 Applications 폴더로 드래그하세요.
 
-유료 Apple Developer ID로 서명되어 있지 않아서(README-MAC.md의 "Why
-unsigned" 참고), 처음 열 때 Gatekeeper가 막습니다. 최신 macOS(Ventura 이후)
-에서는 마우스 우클릭 → **열기**가 바로 통하지 않을 수 있어서, 시스템 설정을
-거치는 방법이 가장 확실합니다:
+유료 Apple Developer ID로 서명되지 않았기 때문에 처음 실행할 때
+Gatekeeper가 막습니다. 아래 중 하나를 선택하세요:
 
-1. 앱을 더블클릭하면 "개발자를 확인할 수 없기 때문에 열 수 없습니다" 같은
-   대화 상자가 뜹니다 — 이 단계에서는 **"완료"**를 눌러 닫으세요 (**"휴지통으
-   로 이동"은 선택하지 마세요**).
-2. **시스템 설정 → 개인정보 보호 및 보안**을 열고 맨 아래 **보안** 항목까지
-   스크롤합니다. "'SWITCH2-Mac-Flasher'이(가) 사용이 차단되었습니다" 같은
-   문구와 함께 **"그래도 열기"** 버튼이 보일 겁니다 — 그걸 누르세요.
-3. 로그인 비밀번호나 Touch ID로 확인을 요청받습니다.
-4. 앱을 다시 더블클릭하세요. 이번에는 대화 상자에 **"열기"** 버튼이 추가로
-   보일 겁니다 — 누르면 끝. 이후로는 바로 더블클릭으로 실행됩니다.
+- **시스템 설정 경로**: 한 번 더블클릭해서 열어 보면(차단됨), **시스템
+  설정 → 개인정보 보호 및 보안**으로 가서 이 앱이 차단되었다는 메시지를
+  찾아 **그래도 열기**를 클릭하고, 나타나는 확인 창에서 다시 확인합니다.
+- **터미널 경로**(한 번만 실행, Settings 클릭 불필요):
+  ```bash
+  xattr -cr "/Applications/SWITCH2-Mac-Flasher.app"
+  ```
+  이후 평소처럼 열면 됩니다.
 
-메뉴 클릭이 번거롭다면, 다운로드한 앱에 다음 명령을 한 번 실행해도 됩니다
-(위 과정과 효과는 동일합니다):
+**또는 서명되지 않은 바이너리를 실행하고 싶지 않다면 소스에서 바로
+실행하세요**:
 
 ```bash
-xattr -cr /Applications/SWITCH2-Mac-Flasher.app
-```
-
-**위 과정을 다 했는데도 앱이 열자마자 바로 사라지거나 꺼진다면**("개발자를
-확인할 수 없다"는 대화 상자가 아니라 진짜로 실행이 안 되는 경우): 이건 권한
-문제가 아니라 다른 문제입니다 — 아래 "문제 해결"의
-`ModuleNotFoundError: tkinter` 항목을 보세요.
-
-**소스 코드로 직접 실행하고 싶다면**, macOS에는 Python 3가 기본으로 있지만
-Tkinter(GUI에 필요한 라이브러리)는 없을 수도 있습니다. 터미널을 열고 이
-저장소 폴더로 이동한 뒤:
-
-```bash
+git clone https://github.com/narakai/CivSwitchFS-kaiHEN-Safe-Edition-Mac.git
+cd CivSwitchFS-kaiHEN-Safe-Edition-Mac
 ./setup.sh
-```
-
-이 스크립트가 하는 일:
-
-1. `tkinter`가 있는지 확인하고, 없으면 Homebrew로 맞는 버전의 `python-tk`를
-   자동 설치(Homebrew가 없다면 먼저 https://brew.sh에서 설치하라고 안내)
-2. 독립된 가상환경 `venv/` 생성
-3. 그 안에 `pyserial`(시리얼 포트 인식)과 `esptool`(ESP32 플래싱 도구 — Windows
-   버전에 내장된 `esptool.exe`와 같은 도구)을 설치
-
-오류 없이 끝나면 다음 단계로 넘어가면 됩니다.
-
-## 1단계 — 펌웨어, SD 카드 파일, Pico 파일
-
-Windows 버전과 마찬가지로, 이 파일들은 저장소나 빌드된 dmg 안에 들어있지
-않습니다(이 프로젝트는 어디까지나 플래싱/주입 도구일 뿐, 상위 exploit 체인
-자체의 파일은 포함하지 않습니다). **하지만 직접 준비하거나 빌드할 필요는
-없습니다 — 앱이 처음 필요할 때 세 가지를 모두 자동으로 다운로드합니다.**
-소스에서 실행할 때는 스크립트 옆에, 빌드된 앱을 쓸 때는
-`~/Library/Application Support/SWITCH2Flasher-mac/` 안에 저장되며, 어디
-있는지 신경 쓸 필요도 없습니다:
-
-| 폴더 | 내용 | 언제 받아오는지 |
-|---|---|---|
-| `resources/` | `firmware-s3.bin.gz`, `firmware-s2.bin.gz`, `firmware-esp32.bin.gz` | 앱 시작 시, 없으면 Windows 버전 공개 릴리스의 .exe에서 바로 추출 |
-| `sd/` | `manifest.txt` + kaiHEN SD 카드 파일들 | **SD CIV7 FILES**를 처음 누를 때 |
-| `pico/` | `.uf2` 파일 4개(Pico 1/2, US/JIS) | **FLASH PICO (BOOTSEL)**을 처음 누를 때 |
-
-터미널도, `arduino-cli`도, GitHub에서 zip을 직접 받는 과정도 필요 없이 전부
-앱 안에서 처리됩니다. 한 번에 몇십 초 정도 인터넷이 필요하고(펌웨어·Pico
-파일 각각 약 5 MB), 한 번 받으면 로컬에 캐시되어 다시 받지 않습니다. 다운로드가
-실패해도(인터넷 연결이 없는 경우 등) 앱이 멈추지 않고 로그/상태줄에 실패를
-표시할 뿐이며, 그래도 README-MAC.md의 방법대로 직접 빌드해서 넣을 수 있습니다.
-
-## 2단계 — 앱 실행
-
-```bash
 ./venv/bin/python3 switch2_flasher_mac.py
 ```
 
-Windows 버전과 비슷하게 생긴 창이 뜹니다:
+`setup.sh`는 `venv/`를 만들고 `pyserial` + `esptool` + `certifi`를
+설치하며, `python3`에 `tkinter`가 없으면 Homebrew로 `python-tk`도
+설치해 줍니다.
 
-- 상단 상태 표시점(노란색 = 보드 탐색 중, 초록색 = 찾음, 빨간색 = 플래싱
-  중/오류)
-- 가운데 큰 버튼 — 보드가 연결되기 전까지는 "WAITING FOR BOARD"라고 쓰인
-  회색 비활성 상태
-- 아래쪽은 플래싱 로그
-- 오른쪽 아래: **FLASH PICO (BOOTSEL)**, **CREDITS**, **CHECK FOR UPDATES**
-- 오른쪽 위: **SD CIV7 FILES**
+## 1단계 — 앱 실행 후 prod.keys 선택
 
-## 3단계 — ESP32 플래싱
+앱을 실행하고 "prod.keys" 옆의 **Browse...**를 눌러 본인의 `prod.keys`
+파일을 선택하세요. 다음에 다시 열면 기억되어 있으며, 이 파일은 업로드도
+다운로드도 되지 않습니다.
 
-1. USB 케이블로 보드를 Mac에 연결합니다.
-2. 몇 초 기다리세요 — 앱이 2.5초마다 시리얼 포트를 다시 스캔합니다. 보드를
-   찾으면 상태점이 초록색으로 바뀌고 버튼이 빨간색으로 바뀌며 "FLASH
-   ESP32-S3" 같은 문구가 표시됩니다.
-3. 큰 버튼을 누르면 확인 대화 상자가 뜨며 포트와 칩 종류가 정확히 표시됩니다
-   — 보드를 잘못 꽂지 않았는지 확인하고 확인을 누르세요.
-4. 진행 바가 끝날 때까지 기다립니다. "DONE - SWITCH2 SAFE"가 뜨면 완료된
-   것입니다.
-5. **진행 바가 움직이는 동안에는 케이블을 뽑지 마세요.**
+## 2단계 — ESP32-S3 플래싱
 
-플래싱이 끝나면 보드가 스스로 `SWITCH2`라는 이름의 Wi-Fi(비밀번호
-`12345678`)를 만듭니다. 이후 과정은
-[CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition)
-README의 "4단계 - 첫 실행"과 완전히 동일하니, 그 README를 따라 진행하면
-됩니다.
+보드를 USB로 연결하면 상태 표시가 **Board found**로 바뀝니다. 처음
+사용할 때 앱이 백그라운드에서 최신 Civ-Autoloader ESP32-S3 릴리스
+패키지를 다운로드합니다(한 번 인터넷 연결 필요, 이후 캐시됨).
+
+보드와 패키지가 모두 준비되면 큰 버튼이 빨간색 **FLASH ESP32-S3**로
+바뀝니다. 클릭하고 확인한 뒤 완료될 때까지 기다리세요(도중에 보드를
+뽑지 마세요). 아래 로그 창에 esptool 자체 출력이 표시됩니다.
 
 ### 보드를 찾지 못할 때
 
-- "충전 전용"이 아닌 진짜 데이터 케이블로 바꿔보세요.
-- USB 허브 대신 Mac 본체에 달린 포트를 우선 사용해보세요.
-- 보드가 CH340/CP210x 같은 USB-UART 브리지 칩을 쓴다면 macOS에 보통 드라이버
-  가 내장되어 있습니다. 시스템 로그에서 포트 자체가 전혀 보이지 않을 때만
-  별도 드라이버를 찾아 설치하면 됩니다.
-- 시리얼 포트를 점유하고 있는 다른 프로그램을 끄세요(Arduino IDE의 시리얼
-  모니터, `screen`/`minicom` 등).
+- 다른 USB 케이블/포트를 사용해 보세요 — 일부 케이블은 전원 전용입니다.
+- 그래도 `esptool`이 연결되지 않으면 **BOOT**를 누른 채로 **RESET**을
+  살짝 눌렀다 놓은 뒤 **BOOT**를 놓고 다시 시도하세요.
 
-## 4단계 — SD 카드에 kaiHEN 파일 주입
+## 3단계 — SD 카드 준비
 
-1. microSD 카드를 Mac에 꽂습니다(카드 리더기도 괜찮습니다).
-2. 오른쪽 위 **SD CIV7 FILES**를 누릅니다.
-3. 처음 사용할 때는 GitHub에서 kaiHEN 릴리스를 자동으로 다운로드하고 해시를
-   검증합니다 — 따로 할 일은 없습니다.
-4. 목록에는 macOS가 인식한 외장 디스크만 표시됩니다(**시스템 부팅 디스크는
-   절대 표시되지 않습니다**) — 볼륨 이름과 용량을 잘 확인하고 본인의 SD
-   카드를 선택하세요.
-5. 아래쪽에 여유 공간이 충분한지(약 59MB 필요) 표시되며, 충분해야만
-   **INJECT** 버튼이 활성화됩니다.
-6. **INJECT**를 누르고, 다시 뜨는 대화 상자에서 한 번 더 확인해야 실제로
-   기록됩니다.
-7. 각 파일은 쓰기 전후로 해시를 검사하며, 일치하지 않으면 즉시 오류를 내고
-   멈춥니다 — 중간까지만 쓰인 파일이 남지 않습니다.
+**SD CARD FILES**를 클릭하고 목록에서 카드를 선택하세요.
 
-카드에 있던 기존 `kaihen`, `switch`, `hbmenu.nro`는 덮어써지고, 나머지
-파일은 그대로 남습니다 — 카드 전체를 포맷하지는 않습니다.
+- 파일 시스템이 FAT32나 exFAT가 아니면 먼저 **Format as FAT32** 또는
+  **Format as exFAT**로 포맷하세요(카드 전체가 지워집니다 — FAT32는
+  별도 드라이버 없이 어디서나 동작하고, exFAT는 Switch 기본 형식이지만
+  일부 Switch 2 펌웨어에 드라이버가 없습니다).
+- **INSTALL kaiHEN**을 클릭해 최신 kaiHEN(SeanHeuc fork)을 카드에
+  씁니다.
+- 선택적으로 **INSTALL nx2-flow**를 클릭하면 kaiHEN 기반 게임 덤프
+  런처도 함께 설치됩니다. 이후 게임 덤프는 `<카드>/nx2-flow/games/`에
+  넣고, `.nsp`/`.xci`처럼 언팩이 필요한 경우 본인의 `prod.keys`를
+  `<카드>/switch/prod.keys`에도 복사하세요.
 
-## 5단계(선택) — Pico 플래싱
+기록된 모든 파일은 해시로 검증된 뒤에야 완료로 표시됩니다.
 
-1. Pico의 BOOTSEL 버튼을 누른 채로 USB를 연결한 뒤 버튼을 놓습니다.
-2. **FLASH PICO (BOOTSEL)**을 누르면, 처음 열 때는 `.uf2` 파일 4개를 먼저
-   다운로드한 뒤(몇 초 정도) Pico를 자동으로 감지합니다(볼륨 이름은 보통
-   `RPI-RP2` 또는 `RP2350`이며, Finder에서 직접 찾아다닐 필요는 없습니다).
-3. 드롭다운에서 Pico 1인지 Pico 2인지, US인지 JIS 키보드 배열인지 선택합니다.
-4. **FLASH**를 누르면 됩니다 — 완료되면 Pico가 스스로 재부팅합니다.
+## 4단계 — 앱 내 설명을 따라 진행
+
+앱 상단의 **INSTRUCTIONS**를 클릭하면 "트리거 세이브 설치" + "매 부팅
+시" 전체 절차를 영어/中文로 볼 수 있습니다. 보조 화면(또는 휴대폰)에
+이 창을 띄워 두고 콘솔에서 따라 하면 편합니다.
 
 ## 업데이트 확인
 
-**CHECK FOR UPDATES**는 상위 펌웨어에 새 버전이 있는지 GitHub에 물어볼
-뿐이며, 어떤 것도 자동으로 다시 빌드하지 않습니다. 실제로 펌웨어를
-업데이트하려면
-[CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition)의
-`BUILD.md` 2단계(`arduino-cli` 빌드 + `gzip_new.py` 압축)를 다시 한 번
-수행한 뒤 `resources/`의 파일을 교체하면 됩니다.
+**CHECK FOR UPDATES**는 Civ-Autoloader의 최신 릴리스 태그를 보여줄
+뿐입니다 — 앱은 어차피 플래싱/설치할 때마다 최신 릴리스를 다시
+받아오므로, 따로 "적용"할 업데이트는 없습니다.
 
 ## 문제 해결
 
-- **다운로드한 앱이 열자마자 바로 사라지거나 꺼짐**(개발자를 확인할 수 없다는
-  대화 상자가 아니라 실제로 실행이 안 되는 경우): 예전 빌드 과정의 버그였습니
-  다 — 빌드에 쓰인 Python이 Tcl/Tk를 완전히 포함하지 않아서, 배포된 앱에 GUI
-  라이브러리 자체가 빠져 있어 시작하자마자 멈췄던 것입니다. CI에서 이미
-  고쳤습니다(이제 Tcl/Tk가 완전한 Python으로 고정해서 빌드하고, 빌드 후
-  3초간 실행해서 살아있는지 확인하는 과정을 자동으로 거치므로 이런 반쪽짜리
-  빌드는 더 이상 배포되지 않습니다). [latest release](../../releases/tag/latest)
-  에서 새로 받으면 됩니다.
-- **소스 코드로 실행할 때 창이 안 열리거나
-  `ModuleNotFoundError: No module named 'tkinter'` 오류가 뜸**
-  `setup.sh`가 제대로 끝나지 않았거나 `python-tk`를 설치하지 못한 것입니다 —
-  `brew install python-tk@$(python3 -c 'import sys;print("%d.%d"%sys.version_info[:2])')`
-  를 직접 실행해보세요.
-- **`esptool: command not found`**
-  시스템 기본 `python3`로 바로 실행하지 말고
-  `venv/bin/python3 switch2_flasher_mac.py`로 실행하세요 — `esptool`은
-  venv 안에 설치되어 있습니다.
-- **SD 카드 목록이 비어 있음**
-  카드가 macOS에 실제로 마운트되었는지(Finder 사이드바에 보이는지)
-  확인하세요 — 마운트되지 않은 카드는 보이지 않습니다.
-- **플래싱이 중간에 실패함**
-  보드를 뽑았다 다시 꽂고 앱이 다시 인식할 때까지 기다린 뒤 **FLASH**를
-  다시 누르세요 — esptool은 반복 재시도에도 문제없습니다.
+| 증상 | 대처 |
+|---|---|
+| "그래도 열기" 후에도 계속 차단됨 | 위의 `xattr -cr` 명령을 실행한 뒤 다시 실행 |
+| `esptool`이 보드에 연결 안 됨 | **BOOT**를 누른 채 **RESET**을 살짝 누른 뒤 **BOOT**를 놓고 재시도 |
+| 보드는 찾았는데 플래싱 도중 실패 | 다른 USB 케이블/포트 사용; USB 허브 사용 금지 |
+| SD 카드 버튼이 계속 비활성화됨 | 파일 시스템이 FAT32/exFAT가 아님 — 먼저 포맷 |
+| 다운로드 실패(패키지/kaiHEN/nx2-flow) | 인터넷 연결 확인 후 재시도; 앱은 매번 최신 릴리스를 다시 확인함 |
 
-## 이 GUI에 없는 것
+## 이 앱이 하지 않는 것
 
-"UPDATE FROM S8N"처럼 펌웨어를 원클릭으로 다시 빌드하는 자동화 과정은
-포팅하지 않았습니다 — 그 단계 자체가 이미 플랫폼에 상관없이 동작하기
-때문입니다(`node`/`python3`/`arduino-cli`). Mac에서는
-[CivSwitchFS-kaiHEN-Safe-Edition](https://github.com/soniciso1/CivSwitchFS-kaiHEN-Safe-Edition)의
-`BUILD.md`에 있는 명령어를 직접 한 번 실행하는 쪽이 더 간단하고 확실해서,
-따로 버튼을 만들 필요는 없었습니다.
+- Pico 경로는 지원하지 않습니다 — Civ-Autoloader가 권장하는 완전 자동
+  ESP32-S3 경로만 지원합니다.
+- `prod.keys`를 대신 덤프하거나 생성하거나 다운로드하지 않습니다.
+- Nintendo 펌웨어, 게임 파일, 또는 상위 프로젝트의 SD 카드 파일/펌웨어
+  이미지를 포함하지 않습니다 — 모두 버튼을 누르는 순간 각 프로젝트의
+  GitHub 릴리스에서 직접 받아옵니다.

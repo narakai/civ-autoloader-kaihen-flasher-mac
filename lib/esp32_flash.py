@@ -1,25 +1,19 @@
-"""ESP32 board detection and esptool flashing — macOS port of the
-Flasher class in flasher-app/app.cs.
+"""ESP32-S3 board detection on macOS.
 
-Windows used embedded esptool.exe + WMI (Win32_PnPEntity) to score COM
-ports by USB-bridge chip. On macOS:
-  - esptool.exe -> the cross-platform `esptool` PyPI package (same tool,
-    same CLI, just not frozen into an .exe). `pip install esptool`.
-  - WMI port scoring -> pyserial's comports() descriptions/hwid strings,
-    which carry the same chip names (CH343, CP210x, CH340, FTDI) plus the
-    native Espressif USB-CDC vendor id (0x303A) that shows up as
-    /dev/cu.usbmodem* on macOS.
+Scores USB serial ports by bridge chip (same idea as the old Windows WMI
+query, just via pyserial's comports() descriptions/hwid strings) and
+probes each with `esptool chip-id` to find a connected ESP32-S3.
+
+Writing the firmware itself is not done here: SeanHeuc/Civ-Autoloader
+ships its own `flash_prebuilt.py` (which generates the key blob in a
+format only that project defines), and `lib/civauto_flash.py` downloads
+and runs that script directly rather than re-implementing it.
 """
 
-import gzip
-import hashlib
-import os
 import re
 import shutil
 import subprocess
 import sys
-import threading
-import time
 from collections import namedtuple
 
 from . import paths
@@ -31,32 +25,8 @@ except ImportError:  # pragma: no cover - surfaced as a clear error in the GUI
 
 BoardInfo = namedtuple("BoardInfo", ["port", "chip", "mac"])
 
-_PCT_RE = re.compile(r"(\d{1,3})(?:\.\d+)?\s*%")
 _CHIP_TYPE_RE = re.compile(r"Chip type:\s+([^\r\n]+)")
 _MAC_RE = re.compile(r"MAC:\s+([0-9A-Fa-f:]{17})")
-
-FIRMWARE_FILES = {
-    "ESP32-S3": "firmware-s3.bin",
-    "ESP32-S2": "firmware-s2.bin",
-    "ESP32-WROOM-32E": "firmware-esp32.bin",
-}
-FIRMWARE_GZ = {
-    "ESP32-S3": "firmware-s3.bin.gz",
-    "ESP32-S2": "firmware-s2.bin.gz",
-    "ESP32-WROOM-32E": "firmware-esp32.bin.gz",
-}
-
-
-def sha256_file(path):
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1024 * 1024), b""):
-            h.update(chunk)
-    return h.hexdigest().upper()
-
-
-class ToolsError(Exception):
-    pass
 
 
 def esptool_command():
@@ -73,42 +43,6 @@ def esptool_command():
     # Fall back to `python3 -m esptool` using this interpreter (works from
     # inside the venv created by setup.sh too).
     return [sys.executable, "-m", "esptool"]
-
-
-def ensure_tools():
-    """Extract/verify firmware images from resources/ into the app data dir.
-
-    Returns a dict: {"dir": ..., "esptool": [...], "firmware": {chip: path}}
-    Missing firmware files are simply omitted (not fatal) so the rest of the
-    app — SD card tools, Pico flashing — still works without them; the GUI
-    reports which boards are flashable.
-    """
-    data_dir = paths.app_data_dir()
-    res_dir = paths.resource_dir()
-    firmware = {}
-    for chip, gz_name in FIRMWARE_GZ.items():
-        gz_path = os.path.join(res_dir, gz_name)
-        if not os.path.isfile(gz_path):
-            continue
-        out_name = FIRMWARE_FILES[chip]
-        out_path = os.path.join(data_dir, out_name)
-        gz_hash = sha256_file(gz_path)
-        stamp_path = out_path + ".source-sha256"
-        needs_extract = True
-        if os.path.isfile(out_path) and os.path.isfile(stamp_path):
-            try:
-                with open(stamp_path) as f:
-                    if f.read().strip() == gz_hash:
-                        needs_extract = False
-            except OSError:
-                pass
-        if needs_extract:
-            with gzip.open(gz_path, "rb") as src, open(out_path, "wb") as dst:
-                shutil.copyfileobj(src, dst)
-            with open(stamp_path, "w") as f:
-                f.write(gz_hash)
-        firmware[chip] = out_path
-    return {"dir": data_dir, "esptool": esptool_command(), "firmware": firmware}
 
 
 # --- Port scoring -----------------------------------------------------
@@ -160,6 +94,9 @@ def candidate_ports():
 
 
 def detect_chip(output):
+    """Civ-Autoloader only targets ESP32-S3, but keep recognizing other
+    Espressif chips so the GUI can say what it found and why it's being
+    ignored, instead of just reporting nothing."""
     m = _CHIP_TYPE_RE.search(output)
     chip_type = m.group(1).strip() if m else ""
 
@@ -224,83 +161,3 @@ def find_board(tools, log=None):
     if log:
         log("No supported ESP32 found.")
     return None
-
-
-# --- Flashing -----------------------------------------------------------
-
-def flash(tools, board, progress=None, log=None, stage=None, timeout=360):
-    """Flash the firmware image matching board.chip. Returns True on success."""
-    firmware = tools["firmware"].get(board.chip)
-    if not firmware:
-        raise ToolsError(
-            "No firmware image for " + board.chip +
-            " (expected resources/" + FIRMWARE_GZ.get(board.chip, "?") + ")")
-
-    if log:
-        log("Port: " + board.port)
-        log("Target: " + board.chip)
-        log("Firmware: " + firmware)
-
-    cmd = tools["esptool"] + [
-        "--port", board.port, "--baud", "460800",
-        "--before", "default-reset", "--after", "hard-reset",
-        "write-flash", "0x0", firmware,
-    ]
-
-    proc = subprocess.Popen(
-        cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-        text=True, bufsize=1,
-    )
-
-    state = {"last_pct": -1, "stage": ""}
-
-    def set_stage(value):
-        if state["stage"] != value:
-            state["stage"] = value
-            if stage:
-                stage(value)
-
-    def handle_line(line):
-        line = line.strip()
-        if not line:
-            return
-        low = line.lower()
-        if "writing at" in low:
-            m = _PCT_RE.search(line)
-            if m:
-                pct = max(0, min(100, int(m.group(1))))
-                if pct != state["last_pct"]:
-                    state["last_pct"] = pct
-                    if progress:
-                        progress(pct)
-            set_stage("Writing firmware...")
-            return
-        if "connecting" in low:
-            set_stage("Connecting to board...")
-        elif "erasing" in low:
-            set_stage("Erasing flash...")
-        elif "verifying" in low:
-            set_stage("Verifying flash...")
-        elif "hard resetting" in low or "hard-reset" in low:
-            set_stage("Restarting board...")
-        if log:
-            log(line)
-
-    timed_out = False
-    try:
-        for raw_line in proc.stdout:
-            handle_line(raw_line)
-        proc.wait(timeout=timeout)
-    except subprocess.TimeoutExpired:
-        proc.kill()
-        proc.wait(timeout=5)
-        timed_out = True
-
-    if timed_out:
-        if log:
-            log("Timed out waiting for the flasher.")
-        return False
-
-    if log:
-        log("esptool exit code: " + str(proc.returncode))
-    return proc.returncode == 0

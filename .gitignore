@@ -3,12 +3,15 @@ __pycache__/
 *.pyc
 .idea/
 SWITCH2Flasher-data/
-resources/*.bin
-resources/*.bin.gz
-resources/esptool
-sd/
-sd-seedsow/
-pico/*.uf2
+
+# Leftover local cache from the old CivSwitchFS-kaiHEN flow this app no
+# longer uses (firmware images, kaiHEN SD tree, Pico UF2s) — never tracked,
+# never shipped. Nothing in this project writes to these paths anymore,
+# but delete them freely if you still have them from an older checkout.
+/resources/
+/sd/
+/sd-seedsow/
+/pico/
 
 # PyInstaller build output (packaging/build_mac.sh)
 /build/

@@ -5,12 +5,11 @@
 #   - Ships: this repo's own Python/Tkinter code, plus pyserial and esptool
 #     (both generic, MIT/BSD pip packages for talking to any ESP32/serial
 #     device — nothing console- or game-specific).
-#   - Does NOT ship: any CivSwitchFS-kaiHEN firmware image, any kaiHEN SD
-#     card file, any Pico UF2. Those stay exactly as documented in
-#     README-MAC.md — built or downloaded by the user into resources/,
-#     sd/ and pico/ next to (or, for a built .app, inside the per-user
-#     folder paths.py picks) the app. This project is the flashing/SD
-#     tool; it carries none of the exploit's own payloads.
+#   - Does NOT ship: any Civ-Autoloader firmware, any kaiHEN/nx2-flow SD
+#     file, or anyone's prod.keys. Those are fetched by the running app
+#     from each project's own GitHub release (see README-MAC.md) or, for
+#     prod.keys, picked by the user from their own disk — never bundled
+#     into this build.
 set -e
 cd "$(dirname "$0")/.."
 REPO_ROOT="$(pwd)"
