@@ -89,6 +89,189 @@ INSTRUCTIONS_TEXT_ZH = """使用说明 / Civ-Autoloader + kaiHEN 安装与开机
   - 千万不要让系统自动检查更新，更不能更新到 23.5.0 及以上。
 """
 
+INSTRUCTIONS_TEXT_ZH_TW = """使用說明 / Civ-Autoloader + kaiHEN 安裝與開機流程
+
+【前提條件 - 必須滿足】
+  - Switch 2 系統韌體必須是 23.0.1。千萬不要升級到 23.5.0 或更新版本 ——
+    那個版本已經把這整條漏洞鏈用到的系統漏洞補掉了，升級後無法再裝。
+  - 文明7（Civilization VII）實體卡帶，版本 1.0.0。
+  - 一台已破解（能跑 homebrew）的 Switch 1，用來導出你自己的 prod.keys。
+    prod.keys 只能從你自己的機器導出，本程式絕不會替你從網上下載。
+  - ESP32-S3（16MB flash / 8MB PSRAM）開發板一塊。
+  - microSD / microSD Express 卡（FAT32 或 exFAT 均可）。
+
+【第一步：燒錄 ESP32-S3】
+  1. 在本程式"Browse..."裡選好你自己的 prod.keys 檔案。
+  2. 用 USB 數據線插上 ESP32-S3，等上方狀態變成 "Board found"。
+  3. 點紅色大按鈕 FLASH，確認後等待燒錄完成（不要拔線）。
+
+【第二步：準備 SD 卡】
+  1. 打開 "SD CARD FILES" 視窗，選中你的卡。
+  2. 如果檔案系統不是 FAT32/exFAT，先點 Format 格式化（會清空全卡）。
+     推薦 FAT32：不需要任何系統驅動，直接能用；
+     exFAT 需要 Switch 2 系統自帶的驅動，部分機器缺失。
+  3. 點 "INSTALL kaiHEN" 把 kaiHEN 檔案寫入卡根目錄。
+  4. （可選）想玩自己的遊戲 dump，再點 "INSTALL nx2-flow"：
+     之後把遊戲檔案放進 <卡>/nx2-flow/games/ ，
+     如果是 .nsp/.xci 格式需要解包，還要把你自己的 prod.keys
+     放一份到 <卡>/switch/prod.keys 。
+
+【第三步：安裝觸發存檔（每台主機只需做一次）】
+  1. Switch 2 上打開《文明7》→ 多人遊戲 → 無線 → 創建遊戲，開著大廳別關。
+  2. 給 ESP32-S3 通電（USB 供電即可），它會變成一個叫 "N-Hole" 的 Wi-Fi 熱點。
+  3. 輕點一下板子上的 BOOT 鍵（短按，不是長按）。
+  4. 等待它自動加入大廳、推送存檔，直到提示 "Install finished"。
+  5. 完全關閉文明7，重新打開，選擇 "Load Game"（讀取存檔）。
+
+【第四步：每次開機都要做 —— 進入 kaiHEN】
+  1. 文明7 → Load Game → 讀取那個觸發存檔。
+  2. 螢幕上會依次顯示：Preparing kaiHEN... → Loading kaiHEN... → kaiHEN booted.
+  3. 看到 "你可以關閉文明7了" 之後，完全關閉文明7。
+  4. 回到主選單（Home 介面），把游標移到任意一個遊戲圖示上
+     （隨便哪個 Switch 1 或 Switch 2 遊戲都行），
+     "按住 R 鍵的同時啟動它"（不是進遊戲後再按），就會彈出 hbmenu。
+
+  注意：這整套是純記憶體裡跑的使用者態漏洞，不是寫進系統底層的 CFW。
+  完全關機/重啟後，第四步要重新走一遍；只是休眠待機通常不需要。
+
+【安全提醒】
+  - 全程讓主機保持離線（只連 ESP32 開的那個熱點，斷開真實 Wi-Fi/行動網路）。
+  - 千萬不要讓系統自動檢查更新，更不能更新到 23.5.0 及以上。
+"""
+
+INSTRUCTIONS_TEXT_KO = """사용 설명서 / Civ-Autoloader + kaiHEN 설치 및 부팅 절차
+
+【전제 조건 — 모두 충족해야 함】
+  - Switch 2 시스템 펌웨어는 반드시 23.0.1이어야 합니다. 23.5.0 이상으로
+    절대 업데이트하지 마세요 — 이 전체 익스플로잇 체인이 의존하는 시스템
+    취약점이 그 버전에서 패치되어, 업데이트하면 다시는 설치할 수 없습니다.
+  - Civilization VII 실물 카트리지, 버전 1.0.0.
+  - 이미 해킹되어 homebrew를 실행할 수 있는 Switch 1 — 본인 소유의
+    prod.keys를 덤프하는 용도로만 사용합니다. prod.keys는 반드시 본인의
+    기기에서 직접 추출해야 하며, 이 앱은 절대 대신 다운로드하지 않습니다.
+  - ESP32-S3(16MB flash / 8MB PSRAM) 보드 1개.
+  - microSD 또는 microSD Express 카드(FAT32 또는 exFAT 모두 가능).
+
+【1단계: ESP32-S3 플래싱】
+  1. 이 앱의 "Browse..."에서 본인의 prod.keys 파일을 선택합니다.
+  2. USB 케이블로 ESP32-S3를 연결하고 위쪽 상태가 "Board found"로
+     바뀔 때까지 기다립니다.
+  3. 빨간색 큰 FLASH 버튼을 누르고 확인한 뒤 완료될 때까지 기다립니다
+     (케이블을 뽑지 마세요).
+
+【2단계: SD 카드 준비】
+  1. "SD CARD FILES" 창을 열고 본인의 카드를 선택합니다.
+  2. 파일 시스템이 FAT32/exFAT가 아니면 먼저 Format으로 포맷합니다
+     (카드 전체가 지워집니다). FAT32는 별도 드라이버 없이 바로 동작하고,
+     exFAT는 Switch 2 시스템 자체 드라이버가 필요한데 일부 기기에는
+     없습니다.
+  3. "INSTALL kaiHEN"을 눌러 kaiHEN 파일을 카드 루트에 씁니다.
+  4. (선택) 본인의 게임 덤프를 플레이하려면 "INSTALL nx2-flow"도
+     누르세요. 이후 게임 파일을 <카드>/nx2-flow/games/에 넣고,
+     .nsp/.xci처럼 언팩이 필요한 경우 본인의 prod.keys를
+     <카드>/switch/prod.keys에도 복사하세요.
+
+【3단계: 트리거 세이브 설치(콘솔당 한 번만)】
+  1. Switch 2에서: Civilization VII → 멀티플레이어 → 무선 → 게임 생성
+     후 로비를 열어 둔 채로 둡니다.
+  2. ESP32-S3에 전원을 연결합니다(USB 전원으로 충분) — "N-Hole"이라는
+     이름의 Wi-Fi 액세스 포인트로 켜집니다.
+  3. 보드의 BOOT 버튼을 한 번만 짧게 누릅니다(길게 누르지 않음).
+  4. 로비에 참가하고 세이브를 전송할 때까지 기다리면 "Install
+     finished"가 표시됩니다.
+  5. Civilization VII를 완전히 종료한 뒤 다시 열고 "Load Game"을
+     선택합니다.
+
+【4단계: 매 부팅마다 — kaiHEN 진입】
+  1. Civilization VII → Load Game → 그 트리거 세이브를 불러옵니다.
+  2. 화면에 "Preparing kaiHEN..." → "Loading kaiHEN..." → "kaiHEN
+     booted."가 차례로 표시됩니다.
+  3. Civ VII를 닫아도 된다는 메시지가 뜨면 완전히 종료합니다.
+  4. 홈 메뉴로 돌아가 아무 게임 타일에나(Switch 1이든 Switch 2든
+     상관없음) 커서를 올리고 "실행하는 동시에 R 버튼을 누른 채로
+     유지"하면(이미 게임에 들어간 뒤가 아니라) hbmenu가 열립니다.
+
+  참고: 이 전체 체인은 순수하게 RAM에서만 동작하는 유저랜드 익스플로잇이며,
+  시스템에 눌러 붙는 CFW가 아닙니다. 완전히 전원을 끄거나 재부팅하면
+  사라지므로 4단계를 다시 해야 합니다. 절전 모드는 보통 다시 할 필요가
+  없습니다.
+
+【안전 수칙】
+  - 작업 내내 콘솔을 오프라인 상태로 유지하세요(ESP32 자체 핫스팟에만
+    연결하고, 실제 Wi-Fi/모바일 데이터는 끊으세요).
+  - 시스템이 자동으로 업데이트를 확인하지 않게 하고, 절대 23.5.0 이상으로
+    업데이트하지 마세요.
+"""
+
+INSTRUCTIONS_TEXT_JA = """使用説明 / Civ-Autoloader + kaiHEN インストール・起動手順
+
+【前提条件 — すべて満たす必要があります】
+  - Switch 2 のシステムファームウェアは 23.0.1 でなければなりません。
+    23.5.0 以降には絶対にアップデートしないでください — この脆弱性
+    チェーン全体が依存するシステムの脆弱性がそのバージョンで修正され、
+    アップデート後は二度とインストールできなくなります。
+  - Civilization VII の物理カートリッジ、バージョン 1.0.0。
+  - 自分自身の prod.keys をダンプするためだけに使う、すでにハックされて
+    homebrew を実行できる Switch 1。prod.keys は必ず自分自身の本体から
+    取得したものを使ってください — このアプリが代わりにダウンロードする
+    ことは絶対にありません。
+  - ESP32-S3(16MB flash / 8MB PSRAM)ボード 1 枚。
+  - microSD または microSD Express カード(FAT32 でも exFAT でも可)。
+
+【ステップ1: ESP32-S3 をフラッシュする】
+  1. このアプリの「Browse...」で自分自身の prod.keys ファイルを選びます。
+  2. USB ケーブルで ESP32-S3 を接続し、上部の状態が "Board found" に
+     変わるのを待ちます。
+  3. 赤い大きな FLASH ボタンを押し、確認してから完了まで待ちます
+     (途中でケーブルを抜かないでください)。
+
+【ステップ2: SD カードを準備する】
+  1. 「SD CARD FILES」ウィンドウを開き、自分のカードを選択します。
+  2. ファイルシステムが FAT32/exFAT でない場合は先に Format で
+     フォーマットします(カード全体が消去されます)。FAT32 は専用の
+     システムドライバ不要でどこでも動作し、exFAT は Switch 2 純正の
+     形式ですが、一部の本体ではドライバが不足しています。
+  3. 「INSTALL kaiHEN」を押して kaiHEN ファイルをカードのルートに
+     書き込みます。
+  4. (任意)自分のゲームダンプで遊びたい場合は「INSTALL nx2-flow」も
+     押してください。その後、ゲームファイルを <カード>/nx2-flow/games/
+     に置き、.nsp/.xci のように展開が必要な場合は自分自身の prod.keys
+     も <カード>/switch/prod.keys にコピーしてください。
+
+【ステップ3: トリガーセーブのインストール(本体ごとに一度だけ)】
+  1. Switch 2 で: Civilization VII → マルチプレイヤー → ワイヤレス →
+     ゲームを作成し、ロビーを開いたままにします。
+  2. ESP32-S3 に給電します(USB 給電で十分です) — 「N-Hole」という
+     名前の Wi-Fi アクセスポイントとして立ち上がります。
+  3. ボードの BOOT ボタンを一度だけ軽く押します(長押しではありません)。
+  4. ロビーに参加してセーブを送信するまで待つと、"Install finished"
+     と表示されます。
+  5. Civilization VII を完全に終了してから再度開き、「Load Game」を
+     選びます。
+
+【ステップ4: 起動のたびに必要 — kaiHEN への移行】
+  1. Civilization VII → Load Game → そのトリガーセーブを読み込みます。
+  2. 画面には順番に "Preparing kaiHEN..." → "Loading kaiHEN..." →
+     "kaiHEN booted." と表示されます。
+  3. Civ VII を閉じてよいという表示が出たら、完全に終了します。
+  4. ホームメニューに戻り、どのゲームのタイルでもよいので(Switch 1 でも
+     Switch 2 でも構いません)カーソルを合わせ、「起動と同時に R ボタンを
+     押したままにする」(ゲームに入ってから押すのではない)と hbmenu が
+     開きます。
+
+  注意: この一連の仕組みはすべて RAM 上だけで動くユーザーランドの
+  脆弱性利用であり、システムに焼き付く CFW ではありません。完全な
+  電源オフ/再起動を行うと消えるため、ステップ4をもう一度やり直す
+  必要があります。スリープモードは通常やり直す必要はありません。
+
+【安全に関する注意】
+  - 作業中は本体を常にオフラインに保ってください(ESP32 自身の
+    ホットスポットにのみ接続し、実際の Wi-Fi/モバイル通信は切断して
+    ください)。
+  - システムが自動でアップデートを確認しないようにし、23.5.0 以降には
+    絶対にアップデートしないでください。
+"""
+
 INSTRUCTIONS_TEXT_EN = """Instructions — Civ-Autoloader + kaiHEN install & boot flow
 
 [Requirements — all of these must be true]
@@ -151,7 +334,10 @@ INSTRUCTIONS_TEXT_EN = """Instructions — Civ-Autoloader + kaiHEN install & boo
 
 INSTRUCTIONS_LANGUAGES = [
     ("English", INSTRUCTIONS_TEXT_EN),
-    ("中文", INSTRUCTIONS_TEXT_ZH),
+    ("简体中文", INSTRUCTIONS_TEXT_ZH),
+    ("繁體中文", INSTRUCTIONS_TEXT_ZH_TW),
+    ("한국어", INSTRUCTIONS_TEXT_KO),
+    ("日本語", INSTRUCTIONS_TEXT_JA),
 ]
 
 
@@ -263,7 +449,7 @@ class SdCardWindow(tk.Toplevel):
     def __init__(self, master):
         super().__init__(master)
         self.title("SD card files")
-        self.geometry("660x500")
+        self.geometry("680x520")
         self.resizable(False, False)
         self.busy = False
 
@@ -294,19 +480,25 @@ class SdCardWindow(tk.Toplevel):
         self.format_exfat_btn.pack(side="left", padx=(4, 0))
 
         install_row = ttk.Frame(self)
-        install_row.pack(anchor="w", padx=16, pady=(0, 8), fill="x")
+        install_row.pack(anchor="w", padx=16, pady=(0, 4), fill="x")
         self.install_kaihen_btn = ttk.Button(
             install_row, text="INSTALL kaiHEN", command=self.install_kaihen, state="disabled")
         self.install_kaihen_btn.pack(side="left")
         self.install_nx2flow_btn = ttk.Button(
             install_row, text="INSTALL nx2-flow (optional)", command=self.install_nx2flow, state="disabled")
         self.install_nx2flow_btn.pack(side="left", padx=(8, 0))
+
+        # Its own row: three buttons on one line ran wider than the window
+        # on some systems/font metrics, clipping this one off the visible
+        # area entirely (not just truncating its label).
+        install_row2 = ttk.Frame(self)
+        install_row2.pack(anchor="w", padx=16, pady=(0, 8), fill="x")
         self.install_nx2exfat_btn = ttk.Button(
-            install_row, text="INSTALL NX2 exFAT tool...", command=self.install_nx2_exfat_tool, state="disabled")
-        self.install_nx2exfat_btn.pack(side="left", padx=(8, 0))
+            install_row2, text="INSTALL NX2 exFAT tool...", command=self.install_nx2_exfat_tool, state="disabled")
+        self.install_nx2exfat_btn.pack(side="left")
 
         self.summary_var = tk.StringVar(value="Select a card. Nothing is written until you press an INSTALL button.")
-        ttk.Label(self, textvariable=self.summary_var, wraplength=620).pack(
+        ttk.Label(self, textvariable=self.summary_var, wraplength=640).pack(
             anchor="w", padx=16, fill="x")
 
         self.progress = ttk.Progressbar(self, maximum=100)
