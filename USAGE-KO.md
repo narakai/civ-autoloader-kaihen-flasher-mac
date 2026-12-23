@@ -40,8 +40,8 @@ Gatekeeper가 막습니다. 아래 중 하나를 선택하세요:
 실행하세요**:
 
 ```bash
-git clone https://github.com/narakai/CivSwitchFS-kaiHEN-Safe-Edition-Mac.git
-cd CivSwitchFS-kaiHEN-Safe-Edition-Mac
+git clone https://github.com/narakai/civ-autoloader-kaihen-flasher-mac.git
+cd civ-autoloader-kaihen-flasher-mac
 ./setup.sh
 ./venv/bin/python3 switch2_flasher_mac.py
 ```

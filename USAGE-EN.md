@@ -41,8 +41,8 @@ blocked by Gatekeeper. Pick one:
 **Or run from source**, if you'd rather not run an unsigned binary:
 
 ```bash
-git clone https://github.com/narakai/CivSwitchFS-kaiHEN-Safe-Edition-Mac.git
-cd CivSwitchFS-kaiHEN-Safe-Edition-Mac
+git clone https://github.com/narakai/civ-autoloader-kaihen-flasher-mac.git
+cd civ-autoloader-kaihen-flasher-mac
 ./setup.sh
 ./venv/bin/python3 switch2_flasher_mac.py
 ```
